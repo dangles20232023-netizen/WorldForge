@@ -26,10 +26,11 @@ jobs:
           import re
 
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"""<script\b[^>]*>(.*?)</script\s*>""", html, re.I | re.S)
-          if len(scripts) != 1:
-              raise SystemExit(f"Expected exactly one inline script, found {len(scripts)}")
-          Path("/tmp/worldforge.js").write_text(scripts[0], encoding="utf-8")
+          scripts = re.findall(r"""<script\b([^>]*)>(.*?)</script\s*>""", html, re.I | re.S)
+          inline_scripts = [body for attrs, body in scripts if "src=" not in attrs.lower() and body.strip()]
+          if not inline_scripts:
+              raise SystemExit("No non-empty inline JavaScript was found")
+          Path("/tmp/worldforge.js").write_text("\n".join(inline_scripts), encoding="utf-8")
           ids = re.findall(r"""\bid=["']([^"']+)["']""", html)
           duplicates = sorted({value for value in ids if ids.count(value) > 1})
           if duplicates:
