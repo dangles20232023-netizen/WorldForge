@@ -62,6 +62,12 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 #wfDock #wfCatalogList .wfCatalogEntry span{flex:1}
 #wfDock #wfCatalogList .wfCatalogEntry em{font-style:normal;color:#8fd19e;font-size:9px}
 #wfDock #wfCatalogMeter{transition:width .2s}
+/* V5.6 modular simulation feature workshop */
+#wfDock #wfFeatureList .wfFeatureEntry{display:flex;gap:8px;align-items:center;width:100%;text-align:left;text-transform:none;margin:3px 0;padding:8px;background:#0a1726;border:1px solid #293b52;min-height:42px}
+#wfDock #wfFeatureList .wfFeatureEntry span{flex:1}
+#wfDock #wfFeatureList .wfFeatureEntry small{display:block;color:#91a0b4;font-size:9px;margin-top:3px}
+#wfDock #wfFeatureList .wfFeatureEntry em{font-style:normal;color:#91a0b4;font-size:9px}
+#wfDock #wfFeatureList .wfFeatureEntry.wfFeatureOn{border-left:3px solid #8fd19e}
 /* V5.4 accessible control centre and anatomy lab */
 #wfDock .wfQuick button{min-height:40px;font-size:11px}#wfDock button{min-height:34px}#wfDock label{line-height:1.5}#wfDock :focus-visible{outline:3px solid #ffd27a!important;outline-offset:3px!important}#wfDock .wfLog{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}#wfDock .wfAnatomyFigure{background:#07101c;border:1px solid #344258;border-radius:8px;padding:8px;margin:8px 0}#wfDock .wfAnatomyFigure svg{display:block;max-height:260px}#wfDock .wfLayerGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#wfDock .wfLayerGrid label{display:flex;align-items:center;gap:7px;background:#101d2d;padding:7px;border-radius:5px}#wfDock .wfLayerGrid input{width:auto;margin:0}#wfDock .wfRow button{flex:1}@media(max-width:520px){#wfDock .wfLayerGrid{grid-template-columns:1fr}}
 </style></head>
@@ -123,7 +129,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 </div>
 <nav class="wfTabs" aria-label="All simulator systems">
 <button data-wftab="aria" data-search="aria assistant commands scientist help" class="wfActive">ARIA</button><button data-wftab="species" data-search="species designer creature create anatomy organism">SPECIES LAB</button><button data-wftab="experiments" data-search="timelines experiments alternate worlds snapshots rewind">TIMELINES</button><button data-wftab="planet" data-search="planet configuration settings world">PLANET</button><button data-wftab="records" data-search="database species registry fossils records">DATABASE</button>
-<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button><button data-wftab="catalog" data-search="1000 discoveries field guide encyclopedia science research catalogue">1000 DISCOVERIES</button></nav>
+<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button><button data-wftab="catalog" data-search="1000 discoveries field guide encyclopedia science research catalogue">1000 DISCOVERIES</button><button data-wftab="features" data-search="1000 features upgrades simulation modules controls systems mechanics">1000 FEATURES</button></nav>
 <div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
@@ -210,6 +216,20 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfCard"><b>WORLD-SPECIFIC RESEARCH SUGGESTIONS</b><p class="wfMuted">Survey the current planet to find catalogue topics that may be useful for understanding its conditions. Suggestions are heuristic, not scientific diagnoses.</p><button id="wfCatalogSurvey" class="primary">SURVEY THIS WORLD</button><div id="wfCatalogSuggestions" class="wfMuted">Run a survey to generate research suggestions.</div></div>
 <div class="wfCard"><button id="wfCatalogRandom">OPEN A RANDOM DISCOVERY</button><button id="wfCatalogExport">EXPORT STUDY LOG</button></div>
 <div id="wfCatalogList" class="wfCard" style="max-height:420px;overflow:auto" aria-live="polite"></div><button id="wfCatalogReset">RESET CATALOGUE PROGRESS</button></div>
+<div class="wfPage" id="wfPage-features">
+<b>WORLDFORGE SYSTEMS WORKSHOP · 1,000 FEATURES</b>
+<p class="wfMuted">A modular feature workshop with 1,000 individually switchable simulation modifiers. Enable modules to introduce small, cumulative influences into planetary, geological, climate, chemical and ecological state variables. Effects are deliberately subtle and simplified.</p>
+<div class="wfCard"><div class="wfRow"><div><b id="wfFeatureActive">0 / 1000 active</b><div class="wfMuted" id="wfFeatureInactive">1,000 inactive</div></div><div style="text-align:right"><b id="wfFeaturePageLabel">Page 1 / 10</b><div class="wfMuted">100 modules per page</div></div></div><div class="meter"><i id="wfFeatureMeter" style="width:0%"></i></div>
+<label for="wfFeatureSearch">FIND A FEATURE</label><input id="wfFeatureSearch" type="search" placeholder="Search modules, processes, or categories...">
+<div class="wfRow"><div><label for="wfFeatureDomain">CATEGORY</label><select id="wfFeatureDomain"><option value="all">All categories</option><option>Climate Dynamics</option><option>Geological Processes</option><option>Ocean Systems</option><option>Atmospheric Processes</option><option>Planetary Chemistry</option><option>Energy Systems</option><option>Primary Life</option><option>Ecological Networks</option><option>Evolutionary Pressures</option><option>Creature Behaviour</option></select></div><div><label for="wfFeatureStatus">STATUS</label><select id="wfFeatureStatus"><option value="all">All modules</option><option value="active">Active only</option><option value="inactive">Inactive only</option></select></div></div>
+<div class="wfRow"><button id="wfFeatureEnableAll">ENABLE ALL 1,000</button><button id="wfFeatureDisableAll">DISABLE ALL</button></div>
+<div class="wfMuted" id="wfFeatureResultCount" aria-live="polite">Showing 1,000 modules</div></div>
+<div class="wfCard"><b>MODULE CONTROL</b><p class="wfMuted" id="wfFeatureDescription">Select a module to inspect its influence.</p><div id="wfFeatureSelectedMeta" class="wfMuted"></div><button id="wfFeatureToggle" class="primary" disabled>TOGGLE MODULE</button><button id="wfFeatureNext">NEXT MODULE</button></div>
+<div id="wfFeatureList" class="wfCard" style="max-height:440px;overflow:auto" aria-live="polite"></div>
+<div class="wfRow"><button id="wfFeaturePrev">PREVIOUS RESULTS</button><button id="wfFeatureNextPage">MORE RESULTS</button></div>
+<div class="wfCard"><b>ACTIVE SYSTEM INFLUENCES</b><div id="wfFeatureEffects" class="wfMuted">No modules active. Enable modules to influence the simulation.</div></div>
+<button id="wfFeatureReset">RESET ALL FEATURE SETTINGS</button>
+</div>
 <div class="wfPage" id="wfPage-map">
 <b>PLANETARY ATLAS</b><p class="wfMuted">Explore the generated 12 × 8 planetary surface. Switch scientific layers, select any region, and inspect its local conditions. Map values are simplified estimates, not satellite measurements.</p>
 <div class="wfCard">
@@ -1091,6 +1111,65 @@ wfEl('wfCatalogExport').onclick=()=>{const data=wfCatalogRecords.filter(r=>wfCat
 
 const wfCatalogOpenTab=wfOpenTab;wfOpenTab=function(tab,anchor){wfCatalogOpenTab(tab,anchor);if(tab==='catalog')wfCatalogRender()};
 const wfCatalogCommand=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open catalogue'||low==='open discoveries'||low==='field catalogue'){wfOpenTab('catalog');wfLog('Opened the 1,000-entry scientific discovery catalogue.');return}if(low==='catalogue progress'||low==='discovery progress'){wfLog(wfCatalogStudied.size+' of 1,000 catalogue discoveries studied. '+(1000-wfCatalogStudied.size)+' remain.');return}return wfCatalogCommand(raw)};
+
+
+/* V5.6: 1,000 functional, individually switchable simulation modules */
+const wfFeatureDomains=[
+ {name:'Climate Dynamics',target:'drought',processes:['Moisture retention','Evaporative demand','Cloud feedback','Seasonal contrast','Heat storage','Ice feedback','Rainfall variability','Wind mixing','Surface reflectivity','Thermal buffering']},
+ {name:'Geological Processes',target:'weathering',processes:['Silicate breakdown','Crustal uplift','Sediment transport','Fault renewal','Volcanic outgassing','Mineral alteration','Erosion resistance','Mantle heat flow','Continental growth','Basalt weathering']},
+ {name:'Ocean Systems',target:'deepOcean',processes:['Deep-water exchange','Coastal mixing','Nutrient upwelling','Salinity circulation','Thermal layering','Carbon storage','Shelf deposition','Sea-ice exchange','Current strength','Ocean ventilation']},
+ {name:'Atmospheric Processes',target:'storminess',processes:['Aerosol circulation','Pressure gradients','Cloud nucleation','Dust suspension','Gas retention','Upper-air mixing','Lightning frequency','Atmospheric escape','Humidity transport','Ozone balance']},
+ {name:'Planetary Chemistry',target:'carbon',processes:['Carbon cycling','Nitrogen availability','Phosphorus turnover','Sulfur exchange','Oxidation balance','Mineral precipitation','Organic synthesis','Chemical weathering','Salt deposition','Nutrient recycling']},
+ {name:'Energy Systems',target:'albedo',processes:['Stellar absorption','Radiative cooling','Geothermal transfer','Tidal heating','Ocean heat uptake','Surface insulation','Infrared trapping','Magnetic shielding','Rotational mixing','Orbital forcing']},
+ {name:'Primary Life',target:'plantBiomass',processes:['Photosynthetic efficiency','Microbial productivity','Primary succession','Light competition','Nutrient uptake','Dormancy cycles','Biomass retention','Root-like anchoring','Chemical energy use','Habitat colonisation']},
+ {name:'Ecological Networks',target:'ecosystemStability',processes:['Food-web redundancy','Predator regulation','Decomposer activity','Mutualistic exchange','Habitat connectivity','Population buffering','Disease pressure','Resource partitioning','Keystone influence','Recovery resilience']},
+ {name:'Evolutionary Pressures',target:'phosphorus',processes:['Mutation pressure','Selection intensity','Genetic drift','Founder effects','Trait trade-offs','Reproductive variation','Adaptation opportunity','Gene flow','Environmental filtering','Speciation pressure']},
+ {name:'Creature Behaviour',target:'runoff',processes:['Foraging movement','Collective coordination','Territory formation','Migration tendency','Social learning','Predator avoidance','Burrowing activity','Grazing pressure','Nest construction','Dispersal behaviour']}
+];
+const wfFeatureScales=['Trace','Low','Gentle','Moderate','Elevated','Strong','Broad','Intense','Major','Maximum'];
+const wfFeatureModes=['background','seasonal','regional','long-term','adaptive','feedback','resource-linked','threshold','stochastic','coupled'];
+const wfFeatureModules=[];
+wfFeatureDomains.forEach((d,di)=>d.processes.forEach((p,pi)=>wfFeatureScales.forEach((scale,si)=>{
+ const id=di*100+pi*10+si+1;
+ const mode=wfFeatureModes[(di+pi+si)%10];
+ const sign=((di*3+pi+si)%2===0)?1:-1;
+ wfFeatureModules.push({id,domain:d.name,process:p,scale,mode,target:d.target,sign,magnitude:(si+1)*0.000025,title:p+' · '+scale+' '+mode+' module'});
+})));
+if(wfFeatureModules.length!==1000)throw new Error('Feature workshop must contain exactly 1,000 modules.');
+let wfFeatureEnabled=new Set(),wfFeatureSelected=1,wfFeaturePage=0;
+try{wfFeatureEnabled=new Set(JSON.parse(localStorage.getItem('wf_feature_modules_v1')||'[]').filter(n=>Number.isInteger(n)&&n>=1&&n<=1000))}catch(e){}
+function wfFeatureSave(){try{localStorage.setItem('wf_feature_modules_v1',JSON.stringify([...wfFeatureEnabled]))}catch(e){}}
+function wfFeatureProgress(){const n=wfFeatureEnabled.size;wfEl('wfFeatureActive').textContent=n+' / 1000 active';wfEl('wfFeatureInactive').textContent=(1000-n)+' inactive';wfEl('wfFeatureMeter').style.width=(n/10)+'%';wfEl('wfFeaturePageLabel').textContent='Page '+(wfFeaturePage+1)+' / 10'}
+function wfFeatureSelect(id){const m=wfFeatureModules[id-1];if(!m)return;wfFeatureSelected=id;wfEl('wfFeatureDescription').textContent=m.title+'. This module applies a small '+m.mode+' influence to '+m.target+' during simulation steps. Its sign and scale are deterministic; the effect is an abstract gameplay modifier, not a calibrated physical law.';wfEl('wfFeatureSelectedMeta').textContent='MODULE '+String(id).padStart(4,'0')+' · '+m.domain+' · '+m.process+' · '+m.scale+' · '+m.target;wfEl('wfFeatureToggle').disabled=false;wfEl('wfFeatureToggle').textContent=wfFeatureEnabled.has(id)?'DISABLE MODULE':'ENABLE MODULE'}
+function wfFeatureRender(){if(!wfEl('wfFeatureList'))return;const q=(wfEl('wfFeatureSearch').value||'').toLowerCase().trim(),d=wfEl('wfFeatureDomain').value,st=wfEl('wfFeatureStatus').value;const rows=wfFeatureModules.filter(m=>(d==='all'||m.domain===d)&&(st==='all'||(st==='active')===wfFeatureEnabled.has(m.id))&&(!q||(m.title+' '+m.domain+' '+m.process+' '+m.mode+' '+m.target).toLowerCase().includes(q)));const pages=Math.max(1,Math.ceil(rows.length/100));wfFeaturePage=Math.min(wfFeaturePage,pages-1);const shown=rows.slice(wfFeaturePage*100,wfFeaturePage*100+100);wfEl('wfFeatureResultCount').textContent='Showing '+shown.length+' of '+rows.length.toLocaleString()+' matching modules';wfEl('wfFeatureList').innerHTML=shown.map(m=>'<button class="wfFeatureEntry '+(wfFeatureEnabled.has(m.id)?'wfFeatureOn':'')+'" data-feature-id="'+m.id+'"><span><b>'+String(m.id).padStart(4,'0')+' · '+m.title+'</b><small>'+m.domain+' · '+m.target+' · '+m.mode+'</small></span><em>'+(wfFeatureEnabled.has(m.id)?'ACTIVE':'OFF')+'</em></button>').join('')||'<p class="wfMuted">No modules match those filters.</p>';wfEl('wfFeatureList').querySelectorAll('[data-feature-id]').forEach(b=>b.onclick=()=>wfFeatureSelect(Number(b.dataset.featureId)));wfFeatureProgress();wfFeatureRenderEffects()}
+function wfFeatureRenderEffects(){const counts={};wfFeatureEnabled.forEach(id=>{const m=wfFeatureModules[id-1];counts[m.domain]=(counts[m.domain]||0)+1});wfEl('wfFeatureEffects').textContent=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>k+': '+v+' active modules').join(' · '):'No modules active. Enable modules to influence the simulation.'}
+function wfFeatureSet(id,on){if(on)wfFeatureEnabled.add(id);else wfFeatureEnabled.delete(id);wfFeatureSave();wfFeatureRender();wfFeatureSelect(id)}
+wfEl('wfFeatureSearch').oninput=()=>{wfFeaturePage=0;wfFeatureRender()};
+wfEl('wfFeatureDomain').onchange=()=>{wfFeaturePage=0;wfFeatureRender()};
+wfEl('wfFeatureStatus').onchange=()=>{wfFeaturePage=0;wfFeatureRender()};
+wfEl('wfFeatureToggle').onclick=()=>wfFeatureSet(wfFeatureSelected,!wfFeatureEnabled.has(wfFeatureSelected));
+wfEl('wfFeatureEnableAll').onclick=()=>{wfFeatureEnabled=new Set(wfFeatureModules.map(m=>m.id));wfFeatureSave();wfFeatureRender();wfLog('Enabled all 1,000 modular simulation features. Their combined influences are intentionally subtle.')};
+wfEl('wfFeatureDisableAll').onclick=()=>{wfFeatureEnabled.clear();wfFeatureSave();wfFeatureRender();wfLog('Disabled all modular simulation features.')};
+wfEl('wfFeatureReset').onclick=()=>{if(confirm('Disable all 1,000 feature modules?')){wfFeatureEnabled.clear();wfFeatureSave();wfFeatureRender();wfFeatureSelect(1)}};
+wfEl('wfFeatureNext').onclick=()=>wfFeatureSelect(wfFeatureSelected%1000+1);
+wfEl('wfFeaturePrev').onclick=()=>{wfFeaturePage=Math.max(0,wfFeaturePage-1);wfFeatureRender()};
+wfEl('wfFeatureNextPage').onclick=()=>{wfFeaturePage=Math.min(9,wfFeaturePage+1);wfFeatureRender()};
+wfFeatureRender();wfFeatureSelect(1);
+const wfFeatureStepBase=stepOne;
+stepOne=function(){
+ wfFeatureStepBase();
+ if(!wfFeatureEnabled.size)return;
+ const sums={};wfFeatureEnabled.forEach(id=>{const m=wfFeatureModules[id-1];sums[m.target]=(sums[m.target]||0)+m.sign*m.magnitude});
+ const q=wf.sim;
+ Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(q[key]))q[key]=clamp(q[key]+delta,-100,100)});
+ if(sums.drought)q.drought=clamp(q.drought+sums.drought,0,100);
+ if(sums.weathering&&Number.isFinite(q.erosion))q.erosion=clamp(q.erosion-sums.weathering*.5,0,100);
+ if(sums.storminess&&Number.isFinite(q.storminess))q.storminess=clamp(q.storminess+sums.storminess,0,100);
+ if(sums.plantBiomass&&Number.isFinite(q.plantBiomass))q.plantBiomass=clamp(q.plantBiomass+sums.plantBiomass*.05,0,5);
+ if(sums.ecosystemStability&&Number.isFinite(q.ecosystemStability))q.ecosystemStability=clamp(q.ecosystemStability+sums.ecosystemStability,0,100);
+};
+const wfFeatureTabBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfFeatureTabBase(tab,anchor);if(tab==='features')wfFeatureRender()};
+const wfFeatureCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open features'||low==='feature workshop'){wfOpenTab('features');wfLog('Opened the 1,000-module feature workshop.');return}if(low==='feature status'){wfLog(wfFeatureEnabled.size+' of 1,000 feature modules are active.');return}return wfFeatureCommandBase(raw)};
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
