@@ -1416,7 +1416,7 @@ wfEl('wfTutorialGo').onclick=()=>{const step=wfTutorialSteps[wfTutorialIndex];wf
 
 
 /* WorldForge 3D Atlas: interactive, procedural low-poly globe with scientific layer coloring. */
-let wf3DRenderer=null,wf3DScene=null,wf3DCamera=null,wf3DMesh=null,wf3DAtmosphere=null,wf3DFrame=0,wf3DActive=false,wf3DPointer=null,wf3DYaw=0.45,wf3DPitch=0.25,wf3DZoom=2.7;
+let wf3DRenderer=null,wf3DScene=null,wf3DCamera=null,wf3DMesh=null,wf3DAtmosphere=null,wf3DHabitat=null,wf3DAnimals=[],wf3DFrame=0,wf3DActive=false,wf3DPointer=null,wf3DYaw=0.45,wf3DPitch=0.25,wf3DZoom=2.7;
 function wf3DColor(layer,region,lat,lon,height){
  const v=region||{},e=Number(v.elevation||0),m=Number(v.moisture||0),bio=Number(v.biomass||0),t=Number(world.temp||15),terrain=String(v.terrain||'grassland');
  let c;
@@ -1452,10 +1452,65 @@ function wf3DBuild(){
  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,flatShading:false});wf3DMesh=new THREE.Mesh(geo,mat);wf3DScene.add(wf3DMesh);
  wf3DAtmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.035,96,64),new THREE.MeshBasicMaterial({color:0x9bd5ed,transparent:true,opacity:.055,side:THREE.BackSide,depthWrite:false}));wf3DScene.add(wf3DAtmosphere);
- wf3DCamera.position.set(0,0,wf3DZoom);wf3DStatus();wf3DUpdateZoomLabel();
+ // A curved local-ground patch and animated representative animals become visible
+ // when the camera enters close surface-observation mode.
+ if(wf3DHabitat){wf3DScene.remove(wf3DHabitat);wf3DHabitat.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()})}
+ wf3DAnimals=[];
+ wf3DHabitat=new THREE.Group();wf3DScene.add(wf3DHabitat);
+ const patchGeo=new THREE.PlaneGeometry(1.25,.92,48,36),pp=patchGeo.attributes.position;
+ for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i),rr=Math.min(.999, x*x+y*y),z=Math.sqrt(1-rr)*1.004;pp.setZ(i,z)}
+ patchGeo.computeVertexNormals();
+ const frontRegion=regions[4*12+6]||{},groundColor=wf3DColor(layer,frontRegion,0,0,0);
+ const patchMat=new THREE.MeshStandardMaterial({color:groundColor,roughness:1,side:THREE.DoubleSide});
+ const patch=new THREE.Mesh(patchGeo,patchMat);wf3DHabitat.add(patch);
+ const rng=(n)=>{const v=Math.sin(n*127.1+wf3DAnimals.length*311.7)*43758.5453;return v-Math.floor(v)};
+ for(const sp of (world.species||[])){
+  if(wfTrackedSpeciesId&&sp.id!==wfTrackedSpeciesId)continue;
+  (sp.agents||[]).slice(0,24).forEach((a,ai)=>{
+   const animal=new THREE.Group(),tone=new THREE.Color(['#d6e58d','#f1cb70','#91d6bd','#d6a9e8','#e99c85','#a9c8f0'][world.species.indexOf(sp)%6]);
+   const bodyMat=new THREE.MeshStandardMaterial({color:tone,roughness:.82}),darkMat=new THREE.MeshStandardMaterial({color:tone.clone().multiplyScalar(.62),roughness:.9});
+   const body=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),bodyMat);body.scale.set(1.55,.72,.8);body.position.z=.035;animal.add(body);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),bodyMat);head.position.set(.042,.002,.039);animal.add(head);
+   const tail=new THREE.Mesh(new THREE.ConeGeometry(.009,.045,7),darkMat);tail.rotation.z=-Math.PI/2;tail.position.set(-.052,0,.032);animal.add(tail);
+   const legs=[];
+   for(let li=0;li<4;li++){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.003,.004,.035,6),darkMat);leg.position.set(li<2?.022:-.022,li%2?.014:-.014,.017);leg.rotation.x=(li%2?-.35:.35);animal.add(leg);legs.push(leg)}
+   const x=clamp(Number(a.x)||0,-.95,.95)*.48,y=clamp(Number(a.y)||0,-.95,.95)*.34;
+   animal.position.set(x,y,Math.sqrt(Math.max(.01,1-x*x-y*y))*1.009);
+   animal.rotation.z=Number(a.heading)||0;wf3DHabitat.add(animal);
+   wf3DAnimals.push({mesh:animal,agent:a,legs,phase:rng(ai+world.species.indexOf(sp)*37)*Math.PI*2});
+  });
+ }
+ // Tiny stones and vegetation provide scale cues in the close-up habitat.
+ for(let i=0;i<90;i++){const x=(rng(i+11)-.5)*1.15,y=(rng(i+71)-.5)*.82;if(x*x+y*y>.55)continue;const z=Math.sqrt(Math.max(.01,1-x*x-y*y))*1.008;
+  const isPlant=i%3!==0,geom=isPlant?new THREE.ConeGeometry(.006,.035,5):new THREE.DodecahedronGeometry(.009,0);
+  const m=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({color:isPlant?0x557d3e:0x77756c,roughness:1}));
+  m.position.set(x,y,z);if(isPlant)m.rotation.x=.15;wf3DHabitat.add(m);
+ }
+ wf3DCamera.position.set(0,0,wf3DZoom);wf3DStatus();wf3DUpdateZoomLabel();wf3DApplyCamera();
 }
-function wf3DStatus(){const e=wfEl('wf3DStatus');if(e)e.textContent=(wfEl('wfMapLayer').selectedOptions[0]?.text||'BIOME')+' LAYER · 3D SURFACE'}\nfunction wf3DUpdateZoomLabel(){const e=wfEl('wf3DZoomLabel');if(e)e.textContent=wf3DZoom.toFixed(2)+'× CLOSE'}\nfunction wf3DSetZoom(v){wf3DZoom=clamp(v,1.055,8);if(wf3DCamera)wf3DCamera.position.setLength(wf3DZoom);wf3DUpdateZoomLabel()}
-function wf3DRender(){if(!wf3DActive||!wf3DRenderer)return;wf3DMesh.rotation.order='YXZ';wf3DMesh.rotation.y=wf3DYaw;wf3DMesh.rotation.x=wf3DPitch;wf3DRenderer.render(wf3DScene,wf3DCamera);wf3DFrame=requestAnimationFrame(wf3DRender)}
+function wf3DStatus(){const e=wfEl('wf3DStatus');if(e)e.textContent=(wfEl('wfMapLayer').selectedOptions[0]?.text||'BIOME')+' LAYER · 3D SURFACE'}\nfunction wf3DUpdateZoomLabel(){const e=wfEl('wf3DZoomLabel');if(e)e.textContent=wf3DZoom.toFixed(2)+'× CLOSE'}\nfunction wf3DApplyCamera(){
+ if(!wf3DCamera)return;
+ const close=wf3DZoom<1.8;
+ if(wf3DHabitat)wf3DHabitat.visible=close;
+ if(wf3DAtmosphere)wf3DAtmosphere.visible=!close;
+ if(close){const d=clamp((wf3DZoom-1.02)*1.8,.12,1.35);wf3DCamera.position.set(0,0,1+d);wf3DCamera.lookAt(0,0,1);wf3DCamera.up.set(0,1,0)}
+ else{wf3DCamera.position.set(0,0,wf3DZoom);wf3DCamera.lookAt(0,0,0);wf3DCamera.up.set(0,1,0)}
+ wf3DCamera.updateProjectionMatrix();
+ const status=wfEl('wf3DStatus');if(status&&close)status.textContent='SURFACE OBSERVATION · '+wf3DAnimals.length+' REPRESENTATIVE ANIMALS';
+}
+function wf3DSetZoom(v){wf3DZoom=clamp(v,1.055,8);wf3DApplyCamera();wf3DUpdateZoomLabel()}
+function wf3DRender(){
+ if(!wf3DActive||!wf3DRenderer)return;
+ wf3DMesh.rotation.order='YXZ';wf3DMesh.rotation.y=wf3DYaw;wf3DMesh.rotation.x=wf3DPitch;
+ const now=performance.now()*.003;
+ wf3DAnimals.forEach(o=>{const a=o.agent,x=clamp(Number(a.x)||0,-.95,.95)*.48,y=clamp(Number(a.y)||0,-.95,.95)*.34;
+  o.mesh.position.set(x,y,Math.sqrt(Math.max(.01,1-x*x-y*y))*1.009);
+  o.mesh.rotation.z=(Number(a.heading)||0)+Math.sin(now+o.phase)*.045;
+  o.mesh.position.z+=Math.sin(now*2+o.phase)*.002;
+  o.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(now*5+o.phase+i*Math.PI*.5)*.48});
+ });
+ wf3DRenderer.render(wf3DScene,wf3DCamera);wf3DFrame=requestAnimationFrame(wf3DRender)
+}
 function wf3DOpen(){wfEl('wf3DStage').style.display='block';wf3DActive=true;try{wf3DBuild();wf3DRender()}catch(e){wfEl('wf3DStatus').textContent=e.message;wf3DActive=false}}
 function wf3DClose(){wf3DActive=false;cancelAnimationFrame(wf3DFrame);wfEl('wf3DStage').style.display='none'}
 wfEl('wfOpen3D').onclick=wf3DOpen;wfEl('wf3DExit').onclick=wf3DClose;wfEl('wfMapLayer').addEventListener('change',()=>{if(wf3DActive){wf3DBuild();}});
