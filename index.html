@@ -54,6 +54,9 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 
 #wfToggle{position:fixed;right:14px;bottom:78px;z-index:51;background:#dca44f;color:#17120a;border:0;border-radius:22px;padding:10px 14px;font-weight:bold}
 @media(max-width:700px){#wfDock{top:50px;right:6px;width:calc(100vw - 12px);max-height:calc(100vh - 110px)}}
+
+/* V5.4 accessible control centre and anatomy lab */
+#wfDock .wfQuick button{min-height:40px;font-size:11px}#wfDock button{min-height:34px}#wfDock label{line-height:1.5}#wfDock :focus-visible{outline:3px solid #ffd27a!important;outline-offset:3px!important}#wfDock .wfLog{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}#wfDock .wfAnatomyFigure{background:#07101c;border:1px solid #344258;border-radius:8px;padding:8px;margin:8px 0}#wfDock .wfAnatomyFigure svg{display:block;max-height:260px}#wfDock .wfLayerGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#wfDock .wfLayerGrid label{display:flex;align-items:center;gap:7px;background:#101d2d;padding:7px;border-radius:5px}#wfDock .wfLayerGrid input{width:auto;margin:0}#wfDock .wfRow button{flex:1}@media(max-width:520px){#wfDock .wfLayerGrid{grid-template-columns:1fr}}
 </style></head>
 <body><div id="app">
 <header class="top"><div class="brand">STAR <span>///</span> PLANETARY LAB</div><small>GEOLOGY · CLIMATE · BIOSPHERE · DEEP TIME</small><div class="tag">SIMULATION 02</div></header>
@@ -108,12 +111,12 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <label class="wfNavSearchLabel" for="wfNavSearch">FIND A SYSTEM</label>
 <input id="wfNavSearch" type="search" placeholder="Search: creature AI, genetics, climate, map..." autocomplete="off">
 <div class="wfQuick" aria-label="Quick access">
-<button data-wfquick="aria">✦ ARIA</button><button data-wfquick="ecosystem" data-wfanchor="wfAnimalAI">CREATURE AI</button><button data-wfquick="species">SPECIES LAB</button><button data-wfquick="genetics">GENETICS</button><button data-wfquick="map">PLANET MAP</button><button data-wfquick="research">RESEARCH</button>
+<button data-wfquick="aria">✦ ARIA</button><button data-wfquick="ecosystem" data-wfanchor="wfAnimalAI">CREATURE AI</button><button data-wfquick="species">SPECIES LAB</button><button data-wfquick="genetics">GENETICS</button><button data-wfquick="map">PLANET MAP</button><button data-wfquick="research">RESEARCH</button><button data-wfquick="creature">AI CENTER</button><button data-wfquick="anatomy">ANATOMY</button>
 </div><div id="wfNavEmpty" class="wfMuted" style="display:none;padding:6px">No matching systems. Try a broader search.</div>
 </div>
 <nav class="wfTabs" aria-label="All simulator systems">
 <button data-wftab="aria" data-search="aria assistant commands scientist help" class="wfActive">ARIA</button><button data-wftab="species" data-search="species designer creature create anatomy organism">SPECIES LAB</button><button data-wftab="experiments" data-search="timelines experiments alternate worlds snapshots rewind">TIMELINES</button><button data-wftab="planet" data-search="planet configuration settings world">PLANET</button><button data-wftab="records" data-search="database species registry fossils records">DATABASE</button>
-<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button></nav>
+<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button></nav>
 <div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
@@ -172,7 +175,25 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfCard"><b>INDIVIDUAL CREATURE AI</b><label>Species</label><select id="wfAnimalSpecies"></select><div id="wfAnimalReport" class="wfMuted">No individual records yet.</div></div>
 <div class="wfCard"><b>HEALTH & ECOLOGICAL PRESSURES</b><div id="wfHealthReport" class="wfMuted">Loading...</div><button id="wfHealthRun">RUN ECOSYSTEM HEALTH ASSESSMENT</button></div>
 </div>
-<div class="wfPage" id="wfPage-map">
+<div class="wfPage" id="wfPage-creature">
+<b>CREATURE AI CONTROL CENTRE</b>
+<p class="wfMuted">Inspect representative simulated individuals and their recorded traits. These are lightweight game agents, not full biological brains or continuously reasoning AI.</p>
+<div class="wfCard"><label for="wfAiSpecies">LINEAGE</label><select id="wfAiSpecies"></select><label for="wfAiIndividual">REPRESENTATIVE INDIVIDUAL</label><select id="wfAiIndividual"></select><div id="wfAiSummary" class="wfLog" aria-live="polite">Choose a lineage to inspect its agents.</div></div>
+<div class="wfRow"><button id="wfAiTrack" class="primary">TRACK ON PLANET ATLAS</button><button id="wfAiToAnatomy">OPEN ANATOMY LAB</button></div>
+<div class="wfCard"><b>BEHAVIOUR & DECISION PROFILE</b><div id="wfAiBehaviour" class="wfLog">No individual selected.</div></div>
+<div class="wfCard"><b>WHAT THE SIMULATOR MODELS</b><p class="wfMuted">Energy, health, age, position, heading, curiosity, sociability, memory and experience are simplified numerical traits. Behaviour is generated by lightweight rules and does not represent human-like thought.</p></div>
+</div>
+<div class="wfPage" id="wfPage-anatomy">
+<b>ANATOMY LAB · EDUCATIONAL CUTAWAY</b>
+<p class="wfMuted">Pause-friendly, non-graphic schematic view of a selected lineage. Internal structures are conceptual estimates inferred from its body-plan label, not a validated anatomical reconstruction.</p>
+<div class="wfCard"><label for="wfAnatomySpecies">SELECT LINEAGE</label><select id="wfAnatomySpecies"></select><div class="wfRow"><button id="wfAnatomyIsolate" class="primary">ISOLATE ORGANISM</button><button id="wfAnatomyReset">RESET VIEW</button></div><div id="wfAnatomyState" class="wfMuted" aria-live="polite">No organism isolated.</div></div>
+<div class="wfCard"><div class="wfAnatomyFigure" id="wfAnatomyFigure" role="img" aria-label="Simplified educational organism anatomy diagram"><svg viewBox="0 0 420 220" width="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="210" cy="110" rx="150" ry="55" fill="#668d82" stroke="#c3d8cb" stroke-width="3"/><path d="M90 110 Q210 35 330 110 Q210 185 90 110" fill="#a8c9b4" opacity=".45"/><ellipse cx="210" cy="110" rx="90" ry="24" fill="#d8b46a" opacity=".9"/><path d="M125 110 Q210 70 295 110" fill="none" stroke="#e7d8a6" stroke-width="8"/><circle cx="155" cy="110" r="8" fill="#8c6fb0"/><circle cx="265" cy="110" r="8" fill="#8c6fb0"/></svg></div>
+<label for="wfAnatomyDepth">CUTAWAY DEPTH</label><input id="wfAnatomyDepth" type="range" min="0" max="100" value="35"><div class="wfMuted" id="wfAnatomyDepthLabel">Surface and shallow structures</div>
+<div class="wfLayerGrid" id="wfAnatomyLayers">
+<label><input type="checkbox" data-anatomylayer="covering" checked> Outer covering</label><label><input type="checkbox" data-anatomylayer="support" checked> Support / skeleton</label><label><input type="checkbox" data-anatomylayer="muscle" checked> Muscles</label><label><input type="checkbox" data-anatomylayer="nervous" checked> Nervous system</label><label><input type="checkbox" data-anatomylayer="circulation" checked> Circulation</label><label><input type="checkbox" data-anatomylayer="respiration" checked> Respiration</label><label><input type="checkbox" data-anatomylayer="digestion" checked> Digestion</label><label><input type="checkbox" data-anatomylayer="reproduction" checked> Reproductive structures</label>
+</div></div>
+<div class="wfCard"><b>SELECTED SYSTEM</b><select id="wfAnatomySystem"><option value="covering">Outer covering</option><option value="support">Support / skeleton</option><option value="muscle">Muscles</option><option value="nervous">Nervous system</option><option value="circulation">Circulation</option><option value="respiration">Respiration</option><option value="digestion">Digestion</option><option value="reproduction">Reproductive structures</option></select><div id="wfAnatomyDescription" class="wfLog" aria-live="polite">Choose a system to read its conceptual role.</div></div>
+</div><div class="wfPage" id="wfPage-map">
 <b>PLANETARY ATLAS</b><p class="wfMuted">Explore the generated 12 × 8 planetary surface. Switch scientific layers, select any region, and inspect its local conditions. Map values are simplified estimates, not satellite measurements.</p>
 <div class="wfCard">
  <div class="wfAtlasTools"><div><label for="wfMapLayer">MAP LAYER</label><select id="wfMapLayer"><option value="biome">Biomes / terrain</option><option value="habitability">Habitability</option><option value="topography">Topography / elevation</option><option value="temperature">Surface temperature</option><option value="water">Water & moisture</option><option value="life">Life / biomass</option><option value="geology">Geological activity</option></select></div><div class="wfAtlasReadout" id="wfMapScale">BIOME MAP · TERRAIN TYPES</div></div>
@@ -407,10 +428,10 @@ function wfCommand(raw){
 }
 wfEl('wfToggle').onclick=()=>{wfEl('wfDock').style.display=wfEl('wfDock').style.display==='none'?'block':'none';wfRender()};
 wfEl('wfClose').onclick=()=>wfEl('wfDock').style.display='none';
-function wfOpenTab(tab,anchor){const b=document.querySelector('[data-wftab="'+tab+'"]');if(!b)return;document.querySelectorAll('[data-wftab]').forEach(x=>x.classList.toggle('wfActive',x===b));document.querySelectorAll('.wfPage').forEach(x=>x.classList.toggle('wfShow',x.id==='wfPage-'+tab));wfRender();if(anchor){setTimeout(()=>{const target=wfEl(anchor);if(target)target.scrollIntoView({behavior:'smooth',block:'center'});},40)}}
+function wfOpenTab(tab,anchor){const b=document.querySelector('[data-wftab="'+tab+'"]');if(!b)return;document.querySelectorAll('[data-wftab]').forEach(x=>x.classList.toggle('wfActive',x===b));document.querySelectorAll('.wfPage').forEach(x=>x.classList.toggle('wfShow',x.id==='wfPage-'+tab));wfRender();if(tab==='creature')wfAiRender();if(tab==='anatomy')wfAnatomyRender();if(anchor){setTimeout(()=>{const target=wfEl(anchor);if(target)target.scrollIntoView({behavior:'smooth',block:'center'});},40)}}
 document.querySelectorAll('[data-wftab]').forEach(b=>b.onclick=()=>wfOpenTab(b.dataset.wftab));
 document.querySelectorAll('[data-wfquick]').forEach(b=>b.onclick=()=>wfOpenTab(b.dataset.wfquick,b.dataset.wfanchor||null));
-wfEl('wfNavSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let shown=0;document.querySelectorAll('[data-wftab]').forEach(b=>{const match=!q||(b.textContent+' '+(b.dataset.search||'')).toLowerCase().includes(q);b.classList.toggle('wfNavHidden',!match);if(match)shown++});document.querySelectorAll('[data-wfquick]').forEach(b=>{const tab=document.querySelector('[data-wftab="'+b.dataset.wfquick+'"]');const match=!q||(b.textContent+' '+(tab?.dataset.search||'')).toLowerCase().includes(q);b.classList.toggle('wfNavHidden',!match)});wfEl('wfNavEmpty').style.display=shown?'none':'block'});
+wfEl('wfNavSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let shown=0;document.querySelectorAll('[data-wftab]').forEach(b=>{const match=!q||(b.textContent+' '+(b.dataset.search||'')).toLowerCase().includes(q);b.classList.toggle('wfNavHidden',!match);if(match){shown++;b.setAttribute('aria-hidden','false')}else b.setAttribute('aria-hidden','true')});document.querySelectorAll('[data-wfquick]').forEach(b=>{const tab=document.querySelector('[data-wftab="'+b.dataset.wfquick+'"]');const match=!q||(b.textContent+' '+(tab?.dataset.search||'')).toLowerCase().includes(q);b.classList.toggle('wfNavHidden',!match)});wfEl('wfNavEmpty').style.display=shown?'none':'block'});
 wfEl('wfSend').onclick=()=>{let c=wfEl('wfCommand').value;wfEl('wfCommand').value='';wfCommand(c)};
 wfEl('wfCommand').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();wfEl('wfSend').click()}});
 wfEl('wfHelp').onclick=()=>wfCommand('help');
@@ -732,6 +753,54 @@ function wfHealthRender(){
  const total=all.reduce((a,x)=>a+(x.pop||0),0),small=all.filter(x=>x.pop<10).length;
  wfEl('wfHealthReport').textContent='Disease pressure index: '+q.disease.toFixed(1)+'/100\nParasite pressure index: '+q.parasite.toFixed(1)+'/100\nNutrient stress: '+q.nutrientStress.toFixed(1)+'/100\nSmall vulnerable lineages: '+small+'\nTotal population estimate: '+total.toLocaleString()+'\nEcosystem stability: '+Math.round(q.ecosystemStability)+'/100';
 }
+
+// V5.4: accessible AI inspector and educational anatomy lab
+function wfFillLineageSelect(id,preferred){
+ const el=wfEl(id);if(!el)return;const old=preferred||el.value;
+ el.innerHTML=(world.species||[]).map(sp=>'<option value="'+String(sp.id).replace(/["&<>]/g,'')+'">'+String(sp.name).replace(/[&<>"]/g,'')+'</option>').join('');
+ if((world.species||[]).some(sp=>String(sp.id)===old))el.value=old;
+}
+function wfAiRender(){
+ const sel=wfEl('wfAiSpecies');if(!sel)return;wfFillLineageSelect('wfAiSpecies');
+ const sp=(world.species||[]).find(x=>String(x.id)===sel.value);
+ const individuals=sp?.agents||[],ind=wfEl('wfAiIndividual');
+ if(!sp){ind.innerHTML='';wfEl('wfAiSummary').textContent='No lineages are available yet.';wfEl('wfAiBehaviour').textContent='Introduce or discover a species first.';return}
+ const old=ind.value;ind.innerHTML=individuals.map((a,i)=>'<option value="'+i+'">Individual '+(i+1)+'</option>').join('');
+ if(individuals.length&&Number(old)<individuals.length)ind.value=old;
+ const a=individuals[Number(ind.value)]||individuals[0];
+ if(!a){wfEl('wfAiSummary').textContent='This lineage has no representative agents yet.';wfEl('wfAiBehaviour').textContent='The population is represented only by an aggregate estimate.';return}
+ const val=k=>Number.isFinite(Number(a[k]))?Number(a[k]).toFixed(2):'Not recorded';
+ wfEl('wfAiSummary').textContent='Lineage: '+sp.name+'\nIndividual: '+(Number(ind.value)+1)+' of '+individuals.length+' representatives\nAge: '+val('age')+'\nEnergy: '+val('energy')+'\nHealth: '+val('health')+'\nPosition: '+val('x')+', '+val('y')+'\nHeading: '+val('heading')+'\nPopulation estimate: '+Number(sp.pop||0).toLocaleString();
+ wfEl('wfAiBehaviour').textContent='Curiosity: '+val('curiosity')+'\nSociability: '+val('sociability')+'\nMemory: '+val('memory')+'\nExperience: '+val('experience')+'\nLineage behaviour: '+(sp.behaviour||'general exploration and resource seeking')+'\nCurrent interpretation: '+(Number(a.energy)<20?'Low energy may favour resource-seeking.':Number(a.health)<35?'Reduced health may limit activity.':'No urgent condition inferred from the recorded summary.'));
+}
+const wfAnatomyInfo={covering:'Outer surface that separates the organism from its environment. The material could be skin, a shell, a membrane, or another body-plan-specific covering.',support:'A supporting framework that helps maintain shape. It may be an internal skeleton, external shell, hydrostatic support, or branching colony structure.',muscle:'Contractile tissue or equivalent movement structures that generate motion. Some simple organisms may use cilia, body-wall contractions, or other mechanisms.',nervous:'A conceptual signalling network for sensing and coordinating responses. Simple lineages may have only distributed nerve-like cells or no centralized brain.',circulation:'A transport system for moving nutrients, gases, and waste. Small or simple organisms may rely mainly on diffusion rather than a dedicated circulatory organ.',respiration:'Gas-exchange or environmental energy interface. Depending on habitat, this could represent gills, air-exchange surfaces, diffusion, or a speculative alternative.',digestion:'Structures or cell groups that process food and absorb useful materials. The exact arrangement depends on the lineage and its diet.',reproduction:'Conceptual reproductive structures or cell regions. The diagram does not assume a particular sex system or reproductive method.'};
+function wfAnatomyRender(){
+ const sel=wfEl('wfAnatomySpecies');if(!sel)return;wfFillLineageSelect('wfAnatomySpecies');
+ const sp=(world.species||[]).find(x=>String(x.id)===sel.value),body=(sp?.body||'').toLowerCase();
+ const water=/swim|fin|aquatic|fish|gill/.test(body),colony=/colony|reef|branch|filter/.test(body),worm=/worm|crawler|segment|burrow/.test(body);
+ const color=water?'#4e9bb4':colony?'#9a9b62':worm?'#b38b63':'#668d82';
+ const svg='<svg viewBox="0 0 420 220" width="100%" role="img" aria-label="Simplified non-graphic cross-section schematic"><path d="'+(colony?'M65 150 Q80 60 130 110 Q150 15 205 100 Q260 20 290 110 Q345 55 355 150 Z':worm?'M55 110 Q85 45 130 75 Q170 40 210 75 Q250 40 290 75 Q335 45 365 110 Q335 175 290 145 Q250 180 210 145 Q170 180 130 145 Q85 175 55 110 Z':'M65 110 Q85 35 210 45 Q335 35 355 110 Q335 185 210 175 Q85 185 65 110 Z')+'" fill="'+color+'" stroke="#d5e5d9" stroke-width="4"/><path d="M100 110 Q210 65 320 110" fill="none" stroke="#d9c18a" stroke-width="10" data-layer="support"/><path d="M125 110 Q210 82 295 110" fill="none" stroke="#d77862" stroke-width="13" data-layer="muscle"/><path d="M145 108 Q210 125 275 108" fill="none" stroke="#8d79bd" stroke-width="5" data-layer="nervous"/><ellipse cx="210" cy="112" rx="42" ry="17" fill="#d6a75e" data-layer="digestion"/><circle cx="160" cy="100" r="7" fill="#65b9d2" data-layer="circulation"/><circle cx="260" cy="100" r="7" fill="#65b9d2" data-layer="circulation"/><path d="M180 90 Q210 45 240 90" fill="none" stroke="#7fc9d1" stroke-width="5" data-layer="respiration"/><circle cx="210" cy="133" r="7" fill="#d18eb5" data-layer="reproduction"/></svg>';
+ wfEl('wfAnatomyFigure').innerHTML=svg;
+ wfEl('wfAnatomyState').textContent=sp?'Isolated view: '+sp.name+' · '+(water?'aquatic-inspired':colony?'colonial / branching':worm?'elongated / segmented':'general body-plan')+' schematic. The simulation is not paused by this view.':'Choose a lineage to inspect.';
+ wfAnatomyApplyLayers();
+}
+function wfAnatomyApplyLayers(){
+ const depth=Number(wfEl('wfAnatomyDepth')?.value||0);
+ const labels=['Surface and shallow structures','Outer layers and support','Internal systems visible','Deep cross-section view'];
+ wfEl('wfAnatomyDepthLabel').textContent=depth<25?labels[0]:depth<50?labels[1]:depth<80?labels[2]:labels[3];
+ document.querySelectorAll('#wfAnatomyFigure [data-layer]').forEach(el=>{const key=el.dataset.layer,check=document.querySelector('[data-anatomylayer="'+key+'"]');el.style.display=check&&!check.checked?'none':'';el.style.opacity=String(.45+depth/180)});
+}
+wfEl('wfAiSpecies').onchange=wfAiRender;wfEl('wfAiIndividual').onchange=wfAiRender;
+wfEl('wfAiTrack').onclick=()=>{const sp=(world.species||[]).find(x=>String(x.id)===wfEl('wfAiSpecies').value);if(!sp)return;wfTrackedSpeciesId=sp.id;wfSelectedAgent=Number(wfEl('wfAiIndividual').value)||0;wfOpenTab('map');wfMapZoomSet(2);};
+wfEl('wfAiToAnatomy').onclick=()=>{wfOpenTab('anatomy');wfEl('wfAnatomySpecies').value=wfEl('wfAiSpecies').value;wfAnatomyRender()};
+wfEl('wfAnatomySpecies').onchange=wfAnatomyRender;
+wfEl('wfAnatomyDepth').oninput=wfAnatomyApplyLayers;
+wfEl('wfAnatomyLayers').querySelectorAll('input').forEach(x=>x.onchange=wfAnatomyApplyLayers);
+wfEl('wfAnatomySystem').onchange=()=>wfEl('wfAnatomyDescription').textContent=wfAnatomyInfo[wfEl('wfAnatomySystem').value];
+wfEl('wfAnatomyIsolate').onclick=()=>{wfAnatomyRender();wfEl('wfAnatomyState').textContent='Isolated educational view: '+(wfEl('wfAnatomySpecies').selectedOptions[0]?.textContent||'organism')+'. This is a schematic cutaway, not a literal dissection.'};
+wfEl('wfAnatomyReset').onclick=()=>{wfEl('wfAnatomyDepth').value=35;wfEl('wfAnatomyLayers').querySelectorAll('input').forEach(x=>x.checked=true);wfAnatomyRender();wfEl('wfAnatomySystem').value='covering';wfEl('wfAnatomyDescription').textContent=wfAnatomyInfo.covering};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();wfEl('wfDock').style.display='block';wfEl('wfNavSearch').focus()}if(e.key==='Escape'&&wfEl('wfDock').style.display!=='none'){wfEl('wfDock').style.display='none'}});
+
 wfEl('wfAnimalSpecies').onchange=wfAnimalRender;
 wfEl('wfHealthRun').onclick=()=>{const q=wf.sim,all=world.species||[];q.nutrientStress=clamp(35-q.soil*.3-q.plantBiomass*8,0,100);q.disease=clamp(2+all.length*1.8+(all.length>8?8:0)-q.ecosystemStability*.12,0,100);q.parasite=clamp(all.length*1.3+q.disease*.18,0,100);wfHealthRender();wfLog('Ecosystem health assessment completed. These are ecological pressure indices, not medical diagnoses.')};
 const wfStepV51=stepOne;
