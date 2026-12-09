@@ -207,6 +207,8 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <label for="wfCatalogSearch">SEARCH ALL 1,000 DISCOVERIES</label><input id="wfCatalogSearch" type="search" placeholder="Search a process, environment, or discovery...">
 <div class="wfRow"><div><label for="wfCatalogDomain">SCIENTIFIC FIELD</label><select id="wfCatalogDomain"><option value="all">All fields</option><option>Planetary Physics</option><option>Geology</option><option>Climate Science</option><option>Oceanography</option><option>Atmospheric Science</option><option>Planetary Chemistry</option><option>Origins of Life</option><option>Evolution</option><option>Ecology</option><option>Animal Behaviour</option></select></div><div><label for="wfCatalogStatus">ARCHIVE STATUS</label><select id="wfCatalogStatus"><option value="all">All entries</option><option value="new">Not yet studied</option><option value="studied">Studied</option></select></div></div><div class="wfMuted" id="wfCatalogResultCount" aria-live="polite">Showing 1,000 discoveries</div></div>
 <div class="wfCard"><b id="wfCatalogTitle">Select a discovery</b><p id="wfCatalogDescription" class="wfMuted">Choose any entry from the catalogue to inspect its scientific idea and why it matters to a living planet.</p><div id="wfCatalogMeta" class="wfMuted"></div><button id="wfCatalogStudy" class="primary" disabled>STUDY DISCOVERY</button><button id="wfCatalogNext">NEXT DISCOVERY</button></div>
+<div class="wfCard"><b>WORLD-SPECIFIC RESEARCH SUGGESTIONS</b><p class="wfMuted">Survey the current planet to find catalogue topics that may be useful for understanding its conditions. Suggestions are heuristic, not scientific diagnoses.</p><button id="wfCatalogSurvey" class="primary">SURVEY THIS WORLD</button><div id="wfCatalogSuggestions" class="wfMuted">Run a survey to generate research suggestions.</div></div>
+<div class="wfCard"><button id="wfCatalogRandom">OPEN A RANDOM DISCOVERY</button><button id="wfCatalogExport">EXPORT STUDY LOG</button></div>
 <div id="wfCatalogList" class="wfCard" style="max-height:420px;overflow:auto" aria-live="polite"></div><button id="wfCatalogReset">RESET CATALOGUE PROGRESS</button></div>
 <div class="wfPage" id="wfPage-map">
 <b>PLANETARY ATLAS</b><p class="wfMuted">Explore the generated 12 × 8 planetary surface. Switch scientific layers, select any region, and inspect its local conditions. Map values are simplified estimates, not satellite measurements.</p>
@@ -1068,6 +1070,25 @@ wfEl('wfCatalogStudy').onclick=()=>{const r=wfCatalogRecords[wfCatalogSelected-1
 wfEl('wfCatalogNext').onclick=()=>{let id=wfCatalogSelected%1000+1;for(let n=0;n<1000&&wfCatalogStudied.has(id);n++)id=id%1000+1;wfCatalogSelect(id)};
 wfEl('wfCatalogReset').onclick=()=>{if(confirm('Reset all 1,000 catalogue study records?')){wfCatalogStudied.clear();wfCatalogSave();wfCatalogRender();wfCatalogSelect(1)}};
 wfCatalogRender();wfCatalogSelect(1);
+function wfCatalogSurvey(){
+ const suggestions=[];
+ const add=(domain,terms)=>{const found=wfCatalogRecords.filter(r=>r.domain===domain&&terms.some(t=>(r.topic+' '+r.title).toLowerCase().includes(t))).slice(0,2);found.forEach(r=>{if(!suggestions.some(x=>x.id===r.id))suggestions.push(r)})};
+ if((world.temp||0)>35)add('Climate Science',['drought','heat','greenhouse','glacial']);
+ if((world.temp||0)<-10)add('Climate Science',['glacial','ice','heat']);
+ if((world.water||0)>45)add('Oceanography',['ocean','upwelling','salinity','nutrient']);
+ else add('Planetary Chemistry',['weathering','carbon','phosphorus','mineral']);
+ if((world.volcanism||0)>.45)add('Geology',['volcanic','mantle','basalt','crust']);
+ if((world.species||[]).length>0){add('Ecology',['trophic','productivity','decomposer','biodiversity']);add('Evolution',['adaptive','co-evolution','genetic'])}
+ else add('Origins of Life',['hydrothermal','protocell','chemical','self-assembly']);
+ add('Planetary Physics',['orbital','thermal','axial','impact']);
+ const chosen=suggestions.slice(0,8);
+ wfEl('wfCatalogSuggestions').innerHTML=chosen.map(r=>'<button class="wfCatalogEntry" data-suggest-id="'+r.id+'"><span><b>'+r.title+'</b><small>'+r.domain+'</small></span><em>VIEW</em></button>').join('')||'No suggestions available.';
+ wfEl('wfCatalogSuggestions').querySelectorAll('[data-suggest-id]').forEach(b=>b.onclick=()=>{wfCatalogSelect(Number(b.dataset.suggestId));wfEl('wfCatalogTitle').scrollIntoView({behavior:'smooth',block:'center'})});
+}
+wfEl('wfCatalogSurvey').onclick=wfCatalogSurvey;
+wfEl('wfCatalogRandom').onclick=()=>{const pool=wfCatalogRecords.filter(r=>!wfCatalogStudied.has(r.id));const r=pool.length?pool[Math.floor(Math.random()*pool.length)]:wfCatalogRecords[Math.floor(Math.random()*1000)];wfCatalogSelect(r.id)};
+wfEl('wfCatalogExport').onclick=()=>{const data=wfCatalogRecords.filter(r=>wfCatalogStudied.has(r.id));const blob=new Blob([JSON.stringify({project:'WorldForge',exportedAt:new Date().toISOString(),studiedCount:data.length,discoveries:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='worldforge-research-archive.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);wfLog('Exported '+data.length+' studied catalogue entries as a research archive.')};
+
 const wfCatalogOpenTab=wfOpenTab;wfOpenTab=function(tab,anchor){wfCatalogOpenTab(tab,anchor);if(tab==='catalog')wfCatalogRender()};
 const wfCatalogCommand=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open catalogue'||low==='open discoveries'||low==='field catalogue'){wfOpenTab('catalog');wfLog('Opened the 1,000-entry scientific discovery catalogue.');return}if(low==='catalogue progress'||low==='discovery progress'){wfLog(wfCatalogStudied.size+' of 1,000 catalogue discoveries studied. '+(1000-wfCatalogStudied.size)+' remain.');return}return wfCatalogCommand(raw)};
 
