@@ -124,7 +124,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
   <div class="stat"><span>Crust formation</span><b id="crust">0%</b></div><div class="stat"><span>Tectonic activity</span><b id="tectonics">Dormant</b></div><div class="stat"><span>Volcanism</span><b id="volcanism">Extreme</b></div><div class="stat"><span>Magnetic field</span><b id="mag">None</b></div>
  </div></div>
 </aside>
-<section class="viewport"><canvas id="world"></canvas><div id="wf3DStage" style="display:none;position:absolute;inset:0;z-index:4;background:#09121a"><canvas id="wf3DCanvas" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div style="position:absolute;left:12px;bottom:12px;background:#07101ddd;border:1px solid #607080;padding:9px;color:#e7f0f5;font:12px monospace">3D PLANET SURFACE · DRAG TO ROTATE · SCROLL TO ZOOM<br><button id="wf3DExit" style="margin-top:6px">BACK TO PLANET VIEW</button></div><div id="wf3DStatus" style="position:absolute;right:12px;bottom:12px;background:#07101ddd;padding:8px;color:#e7f0f5;font:11px monospace">BIOME LAYER</div></div>
+<section class="viewport"><canvas id="world"></canvas><div id="wf3DStage" style="display:none;position:absolute;inset:0;z-index:4;background:#09121a"><canvas id="wf3DCanvas" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div style="position:absolute;left:12px;bottom:12px;background:#07101ddd;border:1px solid #607080;padding:9px;color:#e7f0f5;font:12px monospace">3D PLANET SURFACE · DRAG TO ROTATE · SCROLL TO ZOOM<br><button id="wf3DExit" style="margin-top:6px">BACK TO PLANET VIEW</button></div><div id="wf3DStatus" style="position:absolute;right:12px;bottom:12px;background:#07101ddd;padding:8px;color:#e7f0f5;font:11px monospace">BIOME LAYER</div><div id="wf3DZoomControls" style="position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:5px;align-items:center;background:#07101ddd;border:1px solid #607080;padding:6px;color:#e7f0f5;font:11px monospace"><button id="wf3DZoomIn" title="Zoom closer">＋</button><button id="wf3DZoomOut" title="Zoom farther">－</button><button id="wf3DZoomReset">RESET</button><span id="wf3DZoomLabel" style="min-width:76px;text-align:center">2.70× CLOSE</span></div></div>
  <div class="hud"><strong id="yearTop">0 MYR</strong><small id="worldLabel">JEXUDE · FORMATION<br>STAR SYSTEM: YELLOW DWARF</small></div>
  <div class="hud right"><strong id="speciesTop">0</strong><small>SPECIES<br><span id="tempTop">SURFACE: --</span><br><span id="waterTop">WATER: 0%</span><br><span id="oceanTop">OCEANS: NONE</span></small></div>
  <div class="event" id="event">A young planet forms from a disk of dust, rock and metal. Advance time to begin its geological history.</div>
@@ -1416,7 +1416,7 @@ wfEl('wfTutorialGo').onclick=()=>{const step=wfTutorialSteps[wfTutorialIndex];wf
 
 
 /* WorldForge 3D Atlas: interactive, procedural low-poly globe with scientific layer coloring. */
-let wf3DRenderer=null,wf3DScene=null,wf3DCamera=null,wf3DMesh=null,wf3DFrame=0,wf3DActive=false,wf3DPointer=null,wf3DYaw=0.45,wf3DPitch=0.25,wf3DZoom=2.7;
+let wf3DRenderer=null,wf3DScene=null,wf3DCamera=null,wf3DMesh=null,wf3DAtmosphere=null,wf3DFrame=0,wf3DActive=false,wf3DPointer=null,wf3DYaw=0.45,wf3DPitch=0.25,wf3DZoom=2.7;
 function wf3DColor(layer,region,lat,lon,height){
  const v=region||{},e=Number(v.elevation||0),m=Number(v.moisture||0),bio=Number(v.biomass||0),t=Number(world.temp||15),terrain=String(v.terrain||'grassland');
  let c;
@@ -1432,21 +1432,34 @@ function wf3DColor(layer,region,lat,lon,height){
 function wf3DBuild(){
  if(!window.THREE)throw new Error('The 3D graphics library did not load. Check your internet connection and refresh.');
  const host=wfEl('wf3DCanvas'),w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
- if(!wf3DRenderer){wf3DRenderer=new THREE.WebGLRenderer({canvas:host,antialias:true,alpha:false});wf3DRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));wf3DScene=new THREE.Scene();wf3DScene.background=new THREE.Color(0x9bb4c1);wf3DCamera=new THREE.PerspectiveCamera(42,w/h,.1,100);wf3DScene.add(new THREE.HemisphereLight(0xe4f2ff,0x4c4538,1.5));const sun=new THREE.DirectionalLight(0xfff1d4,2.1);sun.position.set(4,5,5);wf3DScene.add(sun);const fill=new THREE.DirectionalLight(0x9dc8ef,.7);fill.position.set(-5,1,-3);wf3DScene.add(fill)}
- wf3DRenderer.setSize(w,h,false);wf3DCamera.aspect=w/h;wf3DCamera.updateProjectionMatrix();
+ if(!wf3DRenderer){wf3DRenderer=new THREE.WebGLRenderer({canvas:host,antialias:true,alpha:false});wf3DRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));wf3DScene=new THREE.Scene();wf3DScene.background=new THREE.Color(0x9bb4c1);wf3DCamera=new THREE.PerspectiveCamera(42,w/h,.001,100);wf3DScene.add(new THREE.HemisphereLight(0xe4f2ff,0x4c4538,1.5));const sun=new THREE.DirectionalLight(0xfff1d4,2.1);sun.position.set(4,5,5);wf3DScene.add(sun);const fill=new THREE.DirectionalLight(0x9dc8ef,.7);fill.position.set(-5,1,-3);wf3DScene.add(fill)}
+ wf3DRenderer.setSize(w,h,false);wf3DCamera.aspect=w/h;wf3DCamera.near=.001;wf3DCamera.updateProjectionMatrix();
  if(wf3DMesh){wf3DScene.remove(wf3DMesh);wf3DMesh.geometry.dispose();wf3DMesh.material.dispose()}
- const layer=wfEl('wfMapLayer').value,regions=wf.regions||[],N=150,M=90,verts=[],colors=[],indices=[];
- for(let j=0;j<=M;j++){const lat=Math.PI*(j/M-.5);for(let i=0;i<=N;i++){const lon=2*Math.PI*i/N;const rid=clamp(Math.floor((j/M)*8),0,7)*12+clamp(Math.floor(i/N*12),0,11);const reg=regions[rid]||{};const n1=Math.sin(lon*5+Math.cos(lat*7))*Math.cos(lat*3),n2=Math.sin(lon*13+lat*11)*.35;const elevation=Number(reg.elevation||0)/100;const ocean=String(reg.terrain||'').toLowerCase()==='ocean';const rough=(n1*.025+n2*.012+elevation*.045);const radius=1.0+(ocean?0:rough);const x=radius*Math.cos(lat)*Math.sin(lon),y=radius*Math.sin(lat),z=radius*Math.cos(lat)*Math.cos(lon);verts.push(x,y,z);const col=wf3DColor(layer,reg,lat,lon,rough*4);if(ocean&&layer==='biome')col.setHex(0x17658b);colors.push(col.r,col.g,col.b)}}
- for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;indices.push(a,b,a+1,b,b+1,a+1)}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,flatShading:true});wf3DMesh=new THREE.Mesh(geo,mat);wf3DScene.add(wf3DMesh);
- const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.025,48,32),new THREE.MeshBasicMaterial({color:0x9bd5ed,transparent:true,opacity:.08,side:THREE.BackSide}));wf3DScene.add(atmosphere);wf3DCamera.position.set(0,0,wf3DZoom);wf3DStatus();
+ if(wf3DAtmosphere){wf3DScene.remove(wf3DAtmosphere);wf3DAtmosphere.geometry.dispose();wf3DAtmosphere.material.dispose()}
+ const layer=wfEl('wfMapLayer').value,regions=wf.regions||[];
+ // A high-resolution, evenly sampled sphere avoids the pinched pole fan and
+ // harsh flat-shaded wedges produced by the old hand-built latitude/longitude grid.
+ const geo=new THREE.SphereGeometry(1,192,128),pos=geo.attributes.position,colors=[];
+ for(let k=0;k<pos.count;k++){
+  const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k),lat=Math.asin(clamp(y,-1,1)),lon=(Math.atan2(x,z)+Math.PI*2)%(Math.PI*2);
+  const row=clamp(Math.floor((lat/Math.PI+.5)*8),0,7),col=clamp(Math.floor(lon/(Math.PI*2)*12),0,11),reg=regions[row*12+col]||{};
+  const n1=Math.sin(lon*5+Math.cos(lat*7))*Math.cos(lat*3),n2=Math.sin(lon*13+lat*11)*.35;
+  const elevation=Number(reg.elevation||0)/100,ocean=String(reg.terrain||'').toLowerCase()==='ocean';
+  const rough=ocean?0:(n1*.012+n2*.006+elevation*.018),radius=1+rough;
+  const inv=Math.sqrt(x*x+y*y+z*z)||1;pos.setXYZ(k,x/inv*radius,y/inv*radius,z/inv*radius);
+  const c=wf3DColor(layer,reg,lat,lon,rough*4);if(ocean&&layer==='biome')c.setHex(0x17658b);colors.push(c.r,c.g,c.b);
+ }
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,flatShading:false});wf3DMesh=new THREE.Mesh(geo,mat);wf3DScene.add(wf3DMesh);
+ wf3DAtmosphere=new THREE.Mesh(new THREE.SphereGeometry(1.035,96,64),new THREE.MeshBasicMaterial({color:0x9bd5ed,transparent:true,opacity:.055,side:THREE.BackSide,depthWrite:false}));wf3DScene.add(wf3DAtmosphere);
+ wf3DCamera.position.set(0,0,wf3DZoom);wf3DStatus();wf3DUpdateZoomLabel();
 }
-function wf3DStatus(){const e=wfEl('wf3DStatus');if(e)e.textContent=(wfEl('wfMapLayer').selectedOptions[0]?.text||'BIOME')+' LAYER · 3D SURFACE'}
+function wf3DStatus(){const e=wfEl('wf3DStatus');if(e)e.textContent=(wfEl('wfMapLayer').selectedOptions[0]?.text||'BIOME')+' LAYER · 3D SURFACE'}\nfunction wf3DUpdateZoomLabel(){const e=wfEl('wf3DZoomLabel');if(e)e.textContent=wf3DZoom.toFixed(2)+'× CLOSE'}\nfunction wf3DSetZoom(v){wf3DZoom=clamp(v,1.055,8);if(wf3DCamera)wf3DCamera.position.setLength(wf3DZoom);wf3DUpdateZoomLabel()}
 function wf3DRender(){if(!wf3DActive||!wf3DRenderer)return;wf3DMesh.rotation.order='YXZ';wf3DMesh.rotation.y=wf3DYaw;wf3DMesh.rotation.x=wf3DPitch;wf3DRenderer.render(wf3DScene,wf3DCamera);wf3DFrame=requestAnimationFrame(wf3DRender)}
 function wf3DOpen(){wfEl('wf3DStage').style.display='block';wf3DActive=true;try{wf3DBuild();wf3DRender()}catch(e){wfEl('wf3DStatus').textContent=e.message;wf3DActive=false}}
 function wf3DClose(){wf3DActive=false;cancelAnimationFrame(wf3DFrame);wfEl('wf3DStage').style.display='none'}
 wfEl('wfOpen3D').onclick=wf3DOpen;wfEl('wf3DExit').onclick=wf3DClose;wfEl('wfMapLayer').addEventListener('change',()=>{if(wf3DActive){wf3DBuild();}});
-const wf3DCanvas=wfEl('wf3DCanvas');wf3DCanvas.addEventListener('pointerdown',e=>{wf3DPointer={x:e.clientX,y:e.clientY};wf3DCanvas.setPointerCapture(e.pointerId)});wf3DCanvas.addEventListener('pointermove',e=>{if(!wf3DPointer)return;wf3DYaw+=(e.clientX-wf3DPointer.x)*.008;wf3DPitch=clamp(wf3DPitch+(e.clientY-wf3DPointer.y)*.008,-1.35,1.35);wf3DPointer={x:e.clientX,y:e.clientY}});wf3DCanvas.addEventListener('pointerup',()=>wf3DPointer=null);wf3DCanvas.addEventListener('pointercancel',()=>wf3DPointer=null);wf3DCanvas.addEventListener('wheel',e=>{e.preventDefault();wf3DZoom=clamp(wf3DZoom+e.deltaY*.004,1.35,5);wf3DCamera.position.setLength(wf3DZoom)},{passive:false});window.addEventListener('resize',()=>{if(wf3DActive)wf3DBuild()});
+const wf3DCanvas=wfEl('wf3DCanvas');wf3DCanvas.addEventListener('pointerdown',e=>{wf3DPointer={x:e.clientX,y:e.clientY};wf3DCanvas.setPointerCapture(e.pointerId)});wf3DCanvas.addEventListener('pointermove',e=>{if(!wf3DPointer)return;wf3DYaw+=(e.clientX-wf3DPointer.x)*.008;wf3DPitch=clamp(wf3DPitch+(e.clientY-wf3DPointer.y)*.008,-1.35,1.35);wf3DPointer={x:e.clientX,y:e.clientY}});wf3DCanvas.addEventListener('pointerup',()=>wf3DPointer=null);wf3DCanvas.addEventListener('pointercancel',()=>wf3DPointer=null);wf3DCanvas.addEventListener('wheel',e=>{e.preventDefault();wf3DSetZoom(wf3DZoom*Math.exp(e.deltaY*.0012))},{passive:false});\nwfEl('wf3DZoomIn').onclick=()=>wf3DSetZoom(wf3DZoom*.78);wfEl('wf3DZoomOut').onclick=()=>wf3DSetZoom(wf3DZoom/ .78);wfEl('wf3DZoomReset').onclick=()=>wf3DSetZoom(2.7);window.addEventListener('resize',()=>{if(wf3DActive)wf3DBuild()});
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
