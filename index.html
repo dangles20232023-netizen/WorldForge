@@ -1488,7 +1488,9 @@ function wf3DBuild(){
  }
  wf3DCamera.position.set(0,0,wf3DZoom);wf3DStatus();wf3DUpdateZoomLabel();wf3DApplyCamera();
 }
-function wf3DStatus(){const e=wfEl('wf3DStatus');if(e)e.textContent=(wfEl('wfMapLayer').selectedOptions[0]?.text||'BIOME')+' LAYER · 3D SURFACE'}\nfunction wf3DUpdateZoomLabel(){const e=wfEl('wf3DZoomLabel');if(e)e.textContent=wf3DZoom.toFixed(2)+'× CLOSE'}\nfunction wf3DApplyCamera(){
+function wf3DStatus(){const e=wfEl('wf3DStatus');if(e)e.textContent=(wfEl('wfMapLayer').selectedOptions[0]?.text||'BIOME')+' LAYER · 3D SURFACE'}
+function wf3DUpdateZoomLabel(){const e=wfEl('wf3DZoomLabel');if(e)e.textContent=wf3DZoom.toFixed(2)+'× CLOSE'}
+function wf3DApplyCamera(){
  if(!wf3DCamera)return;
  const close=wf3DZoom<1.8;
  if(wf3DHabitat)wf3DHabitat.visible=close;
@@ -1514,7 +1516,8 @@ function wf3DRender(){
 function wf3DOpen(){wfEl('wf3DStage').style.display='block';wf3DActive=true;try{wf3DBuild();wf3DRender()}catch(e){wfEl('wf3DStatus').textContent=e.message;wf3DActive=false}}
 function wf3DClose(){wf3DActive=false;cancelAnimationFrame(wf3DFrame);wfEl('wf3DStage').style.display='none'}
 wfEl('wfOpen3D').onclick=wf3DOpen;wfEl('wf3DExit').onclick=wf3DClose;wfEl('wfMapLayer').addEventListener('change',()=>{if(wf3DActive){wf3DBuild();}});
-const wf3DCanvas=wfEl('wf3DCanvas');wf3DCanvas.addEventListener('pointerdown',e=>{wf3DPointer={x:e.clientX,y:e.clientY};wf3DCanvas.setPointerCapture(e.pointerId)});wf3DCanvas.addEventListener('pointermove',e=>{if(!wf3DPointer)return;wf3DYaw+=(e.clientX-wf3DPointer.x)*.008;wf3DPitch=clamp(wf3DPitch+(e.clientY-wf3DPointer.y)*.008,-1.35,1.35);wf3DPointer={x:e.clientX,y:e.clientY}});wf3DCanvas.addEventListener('pointerup',()=>wf3DPointer=null);wf3DCanvas.addEventListener('pointercancel',()=>wf3DPointer=null);wf3DCanvas.addEventListener('wheel',e=>{e.preventDefault();wf3DSetZoom(wf3DZoom*Math.exp(e.deltaY*.0012))},{passive:false});\nwfEl('wf3DZoomIn').onclick=()=>wf3DSetZoom(wf3DZoom*.78);wfEl('wf3DZoomOut').onclick=()=>wf3DSetZoom(wf3DZoom/ .78);wfEl('wf3DZoomReset').onclick=()=>wf3DSetZoom(2.7);window.addEventListener('resize',()=>{if(wf3DActive)wf3DBuild()});
+const wf3DCanvas=wfEl('wf3DCanvas');wf3DCanvas.addEventListener('pointerdown',e=>{wf3DPointer={x:e.clientX,y:e.clientY};wf3DCanvas.setPointerCapture(e.pointerId)});wf3DCanvas.addEventListener('pointermove',e=>{if(!wf3DPointer)return;wf3DYaw+=(e.clientX-wf3DPointer.x)*.008;wf3DPitch=clamp(wf3DPitch+(e.clientY-wf3DPointer.y)*.008,-1.35,1.35);wf3DPointer={x:e.clientX,y:e.clientY}});wf3DCanvas.addEventListener('pointerup',()=>wf3DPointer=null);wf3DCanvas.addEventListener('pointercancel',()=>wf3DPointer=null);wf3DCanvas.addEventListener('wheel',e=>{e.preventDefault();wf3DSetZoom(wf3DZoom*Math.exp(e.deltaY*.0012))},{passive:false});
+wfEl('wf3DZoomIn').onclick=()=>wf3DSetZoom(wf3DZoom*.78);wfEl('wf3DZoomOut').onclick=()=>wf3DSetZoom(wf3DZoom/ .78);wfEl('wf3DZoomReset').onclick=()=>wf3DSetZoom(2.7);window.addEventListener('resize',()=>{if(wf3DActive)wf3DBuild()});
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
