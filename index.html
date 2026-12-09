@@ -95,6 +95,12 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 #wfDock #wfQuintillionList .wfQuintillionEntry em{font-style:normal;color:#91a0b4;font-size:9px}
 #wfDock #wfQuintillionList .wfQuintillionEntry.wfQuintillionOn{border-left:3px solid #8fd19e}
 #wfDock #wfPage-quintillion input[type=text]{min-width:0;width:100%}
+
+/* V5.11 OPTIONAL GUIDED TUTORIAL */
+#wfTutorialButton{position:fixed;left:14px;bottom:18px;z-index:70;background:#dca44f;color:#17120a;border:0;border-radius:22px;padding:11px 16px;font-weight:800;box-shadow:0 5px 22px #0009;cursor:pointer}
+#wfTutorialPanel{position:fixed;left:14px;bottom:68px;z-index:71;width:min(390px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;background:#0b1422;color:#e8eef7;border:1px solid #dca44f;border-radius:12px;box-shadow:0 14px 55px #000d;padding:16px;font:13px ui-monospace,monospace}
+#wfTutorialPanel h2{font-size:15px;color:#e8b45f;margin:0 0 8px}#wfTutorialPanel p{line-height:1.65;color:#c7d2e1}#wfTutorialPanel .wfTutStep{color:#e8b45f;font-size:10px;letter-spacing:.1em;font-weight:bold}#wfTutorialPanel .wfTutActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}#wfTutorialPanel button{padding:9px 11px;border-radius:6px}#wfTutorialPanel .wfTutGo{background:#dca44f;color:#17120a;font-weight:bold;border:0}
+@media(max-width:620px){#wfTutorialButton{left:8px;bottom:10px;padding:10px 12px}#wfTutorialPanel{left:8px;bottom:58px}}
 </style></head>
 <body><div id="app">
 <header class="top"><div class="brand">STAR <span>///</span> PLANETARY LAB</div><small>GEOLOGY · CLIMATE · BIOSPHERE · DEEP TIME</small><div class="tag">SIMULATION 02</div></header>
@@ -363,7 +369,14 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <button id="wfCheckpoint">CREATE RECOVERY CHECKPOINT</button><button id="wfUndoCheckpoint">RESTORE LAST CHECKPOINT</button>
 <div id="wfCheckpointStatus" class="wfMuted">No recovery checkpoint created.</div>
 </div>
-</section><script>
+</section>
+<button id="wfTutorialButton" type="button" aria-controls="wfTutorialPanel" aria-expanded="false">? TUTORIAL</button>
+<section id="wfTutorialPanel" role="dialog" aria-modal="false" aria-labelledby="wfTutorialTitle" hidden>
+ <div class="wfTutStep" id="wfTutorialStep">STEP 1 OF 4</div><h2 id="wfTutorialTitle">Welcome to WorldForge</h2>
+ <p id="wfTutorialText">This optional tour shows you where the main tools are. It will not change your planet or simulation settings.</p>
+ <div class="wfTutActions"><button id="wfTutorialBack" type="button">BACK</button><button id="wfTutorialGo" class="wfTutGo" type="button">OPEN THIS SYSTEM</button><button id="wfTutorialNext" type="button">NEXT</button><button id="wfTutorialClose" type="button">CLOSE</button></div>
+</section>
+\n<script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
 let W=0,H=0,world={},year=0,running=false,last=0,events=[],pulse=0,run=1,seed=1;
@@ -1369,7 +1382,24 @@ const wfQStepBase=stepOne;stepOne=function(){wfQStepBase();if(!wfQActive.size)re
 const wfQOpenBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfQOpenBase(tab,anchor);if(tab==='quintillion')wfQRender()};
 const wfQCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open quintillion lab'||low==='open quintillion features'){wfOpenTab('quintillion');wfLog('Opened the one-quintillion procedural feature lab.');return}if(low==='quintillion feature status'){wfLog(wfQActive.size.toLocaleString()+' active features from a design space of one quintillion.');return}return wfQCommandBase(raw)};
 
-wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
+
+/* V5.11 optional corner tutorial: user opens it only when wanted. */
+const wfTutorialSteps=[
+ {title:'Welcome to WorldForge',tab:'aria',go:'OPEN ARIA',text:'The systems menu contains the simulator tools. Choose a tab to open a system. This tour is optional and never changes your planet.'},
+ {title:'Choose a species',tab:'ecosystem',go:'OPEN SPECIES LIST',text:'Open ECOSYSTEM. Use the “Select lineage” dropdown to choose a species that already exists in your world. The SPECIES LAB is for designing and introducing a new species.'},
+ {title:'Follow a species and zoom',tab:'map',go:'OPEN PLANET ATLAS',text:'In ECOSYSTEM, select a lineage and press “TRACK SELECTED LINEAGE ON ATLAS”. In PLANETARY ATLAS, select a map tile, then use “+ ZOOM IN” and “− ZOOM OUT”. When a lineage is being tracked, zooming can take you toward its representatives.'},
+ {title:'Ask ARIA for help',tab:'aria',go:'OPEN ARIA',text:'In ARIA, type a supported request into “Ask ARIA or issue a command”, then press SEND TO ARIA. Try “help”, “report”, “status”, or “ecosystem health”. ARIA is the simulator’s built-in offline assistant, not a general internet-connected chatbot.'}
+];
+let wfTutorialIndex=0;
+function wfTutorialRender(){const step=wfTutorialSteps[wfTutorialIndex];wfEl('wfTutorialStep').textContent='STEP '+(wfTutorialIndex+1)+' OF '+wfTutorialSteps.length;wfEl('wfTutorialTitle').textContent=step.title;wfEl('wfTutorialText').textContent=step.text;wfEl('wfTutorialBack').disabled=wfTutorialIndex===0;wfEl('wfTutorialNext').textContent=wfTutorialIndex===wfTutorialSteps.length-1?'FINISH':'NEXT';wfEl('wfTutorialGo').textContent=step.go}
+function wfTutorialOpen(){wfEl('wfTutorialPanel').hidden=false;wfEl('wfTutorialButton').setAttribute('aria-expanded','true');wfTutorialRender()}
+function wfTutorialClose(){wfEl('wfTutorialPanel').hidden=true;wfEl('wfTutorialButton').setAttribute('aria-expanded','false')}
+wfEl('wfTutorialButton').onclick=()=>wfEl('wfTutorialPanel').hidden?wfTutorialOpen():wfTutorialClose();
+wfEl('wfTutorialClose').onclick=wfTutorialClose;
+wfEl('wfTutorialBack').onclick=()=>{wfTutorialIndex=Math.max(0,wfTutorialIndex-1);wfTutorialRender()};
+wfEl('wfTutorialNext').onclick=()=>{if(wfTutorialIndex===wfTutorialSteps.length-1){wfTutorialClose();wfTutorialIndex=0}else{wfTutorialIndex++;wfTutorialRender()}};
+wfEl('wfTutorialGo').onclick=()=>{const step=wfTutorialSteps[wfTutorialIndex];wfEl('wfDock').style.display='block';wfEl('wfToggle').textContent='HIDE SYSTEMS MENU';wfEl('wfToggle').setAttribute('aria-expanded','true');wfOpenTab(step.tab);wfTutorialClose()};
+\nwfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
 })();
