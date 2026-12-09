@@ -1161,12 +1161,13 @@ stepOne=function(){
  if(!wfFeatureEnabled.size)return;
  const sums={};wfFeatureEnabled.forEach(id=>{const m=wfFeatureModules[id-1];sums[m.target]=(sums[m.target]||0)+m.sign*m.magnitude});
  const q=wf.sim;
- Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(q[key]))q[key]=clamp(q[key]+delta,-100,100)});
- if(sums.drought)q.drought=clamp(q.drought+sums.drought,0,100);
- if(sums.weathering&&Number.isFinite(q.erosion))q.erosion=clamp(q.erosion-sums.weathering*.5,0,100);
- if(sums.storminess&&Number.isFinite(q.storminess))q.storminess=clamp(q.storminess+sums.storminess,0,100);
- if(sums.plantBiomass&&Number.isFinite(q.plantBiomass))q.plantBiomass=clamp(q.plantBiomass+sums.plantBiomass*.05,0,5);
- if(sums.ecosystemStability&&Number.isFinite(q.ecosystemStability))q.ecosystemStability=clamp(q.ecosystemStability+sums.ecosystemStability,0,100);
+ Object.entries(sums).forEach(([key,delta])=>{
+  if(!Number.isFinite(q[key]))return;
+  const max=key==='plantBiomass'?5:100;
+  q[key]=clamp(q[key]+delta,0,max);
+ });
+ // Refresh the current history point after feature effects so rewind captures them.
+ if(typeof wfTimeCapture==='function')wfTimeCapture(false);
 };
 const wfFeatureTabBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfFeatureTabBase(tab,anchor);if(tab==='features')wfFeatureRender()};
 const wfFeatureCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open features'||low==='feature workshop'){wfOpenTab('features');wfLog('Opened the 1,000-module feature workshop.');return}if(low==='feature status'){wfLog(wfFeatureEnabled.size+' of 1,000 feature modules are active.');return}return wfFeatureCommandBase(raw)};
