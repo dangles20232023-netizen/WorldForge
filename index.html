@@ -1109,6 +1109,8 @@ function wfStartWorld(name,type){
  wfTimeRefresh();
  try{wfLog('World created successfully. The simulation is ready.');}catch(e){}
 }
+// Route every new-world action through the full reset path so coupled systems cannot leak across planets.
+create=wfStartWorld;
 wfEl('new').onclick=()=>{running=false;$('play').textContent='▶ RUN';$('welcome').classList.remove('hidden')};
 wfEl('reset').onclick=()=>{if(confirm('Reset the current planet timeline?')){create(world.name,world.type);wfTimeHistory.length=0;wfTimeIndex=-1;wfTimeCapture(true);wfTimeRefresh()}};
 
@@ -1271,6 +1273,7 @@ stepOne=function(){
  const sums=Object.create(null);
  wfAdvancedEnabled.forEach(id=>{const m=wfAdvancedModules[id-1];sums[m.target]=(sums[m.target]||0)+m.sign*m.magnitude});
  Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(wf.sim[key])){const cap=key==='plantBiomass'||key==='decomposerBiomass'?5:100;wf.sim[key]=clamp(wf.sim[key]+clamp(delta,-.0005,.0005),0,cap)}});
+ if(typeof wfTimeCapture==='function')wfTimeCapture(false);
 };
 const wfAdvancedOpenBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfAdvancedOpenBase(tab,anchor);if(tab==='advanced')wfAdvancedRender()};
 const wfAdvancedCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open advanced modules'||low==='open 10000 features'){wfOpenTab('advanced');wfLog('Opened the 10,000-module advanced workshop.');return}if(low==='advanced module status'){wfLog(wfAdvancedEnabled.size.toLocaleString()+' of 10,000 advanced modules are active.');return}return wfAdvancedCommandBase(raw)};
@@ -1311,7 +1314,7 @@ wfEl('wfBillionClear').onclick=()=>{wfBillionActiveIds.clear();wfBillionSave();w
 wfEl('wfBillionRandom').onclick=()=>{let added=0;while(added<100&&wfBillionActiveIds.size<wfBillionMaxActive){const id=1+Math.floor(Math.random()*wfBillionTotal);if(!wfBillionActiveIds.has(id)){wfBillionActiveIds.add(id);added++}}wfBillionSave();wfBillionRender();wfEl('wfBillionStatus').textContent='Enabled '+added+' random configurations.'};
 wfBillionRender();wfBillionDetail(1);
 const wfBillionStepBase=stepOne;
-stepOne=function(){wfBillionStepBase();if(!wfBillionActiveIds.size)return;const sums=Object.create(null);wfBillionActiveIds.forEach(id=>{const m=wfBillionDescribe(id),sgn=((m.mechanism+m.profile+m.context+m.mode)%2===0)?1:-1;sums[m.target]=(sums[m.target]||0)+sgn*.00000001});Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(wf.sim[key])){const cap=key==='plantBiomass'?5:100;wf.sim[key]=clamp(wf.sim[key]+clamp(delta,-.0001,.0001),0,cap)}})};
+stepOne=function(){wfBillionStepBase();if(!wfBillionActiveIds.size)return;const sums=Object.create(null);wfBillionActiveIds.forEach(id=>{const m=wfBillionDescribe(id),sgn=((m.mechanism+m.profile+m.context+m.mode)%2===0)?1:-1;sums[m.target]=(sums[m.target]||0)+sgn*.00000001});Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(wf.sim[key])){const cap=key==='plantBiomass'?5:100;wf.sim[key]=clamp(wf.sim[key]+clamp(delta,-.0001,.0001),0,cap)}});if(typeof wfTimeCapture==='function')wfTimeCapture(false)};
 const wfBillionOpenBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfBillionOpenBase(tab,anchor);if(tab==='billion')wfBillionRender()};
 const wfBillionCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open billion lab'||low==='open one billion lab'){wfOpenTab('billion');wfLog('Opened the one-billion procedural configuration lab.');return}if(low==='billion module status'){wfLog(wfBillionActiveIds.size.toLocaleString()+' active configurations out of one billion addressable module designs.');return}return wfBillionCommandBase(raw)};
 
@@ -1357,7 +1360,7 @@ wfEl('wfQuintillionToggle').onclick=()=>{if(wfQActive.has(wfQSelected))wfQActive
 wfEl('wfQuintillionNextId').onclick=()=>wfQJump((BigInt(wfQSelected)===wfQTotal?1n:BigInt(wfQSelected)+1n).toString());
 wfEl('wfQuintillionClear').onclick=()=>{wfQActive.clear();wfQSave();wfQRender();wfQDetail(wfQSelected)};
 wfEl('wfQuintillionRandom').onclick=()=>{for(let k=0;k<25&&wfQActive.size<wfQMaxActive;k++){let id='';for(let n=0;n<18;n++)id+=String(Math.floor(Math.random()*10));id=BigInt(id||'0').toString();if(id==='0')id='1';wfQActive.add(id)}wfQSave();wfQRender();wfQDetail(wfQSelected)};
-const wfQStepBase=stepOne;stepOne=function(){wfQStepBase();if(!wfQActive.size)return;const sums=Object.create(null);wfQActive.forEach(id=>{const p=wfQDecode(id),key=wfQTargets[p[0]],sign=(p.reduce((a,b)=>a+b,0)%2===0)?1:-1;sums[key]=(sums[key]||0)+sign*0.000000001});Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(wf.sim[key])){const cap=key==='plantBiomass'?5:100;wf.sim[key]=clamp(wf.sim[key]+clamp(delta,-0.00001,0.00001),0,cap)}})};
+const wfQStepBase=stepOne;stepOne=function(){wfQStepBase();if(!wfQActive.size)return;const sums=Object.create(null);wfQActive.forEach(id=>{const p=wfQDecode(id),key=wfQTargets[p[0]],sign=(p.reduce((a,b)=>a+b,0)%2===0)?1:-1;sums[key]=(sums[key]||0)+sign*0.000000001});Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(wf.sim[key])){const cap=key==='plantBiomass'?5:100;wf.sim[key]=clamp(wf.sim[key]+clamp(delta,-0.00001,0.00001),0,cap)}});if(typeof wfTimeCapture==='function')wfTimeCapture(false)};
 const wfQOpenBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfQOpenBase(tab,anchor);if(tab==='quintillion')wfQRender()};
 const wfQCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open quintillion lab'||low==='open quintillion features'){wfOpenTab('quintillion');wfLog('Opened the one-quintillion procedural feature lab.');return}if(low==='quintillion feature status'){wfLog(wfQActive.size.toLocaleString()+' active features from a design space of one quintillion.');return}return wfQCommandBase(raw)};
 
