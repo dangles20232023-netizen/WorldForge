@@ -101,6 +101,10 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 #wfTutorialPanel{position:fixed;left:14px;bottom:68px;z-index:71;width:min(390px,calc(100vw - 28px));max-height:min(72vh,620px);overflow:auto;background:#0b1422;color:#e8eef7;border:1px solid #dca44f;border-radius:12px;box-shadow:0 14px 55px #000d;padding:16px;font:13px ui-monospace,monospace}
 #wfTutorialPanel h2{font-size:15px;color:#e8b45f;margin:0 0 8px}#wfTutorialPanel p{line-height:1.65;color:#c7d2e1}#wfTutorialPanel .wfTutStep{color:#e8b45f;font-size:10px;letter-spacing:.1em;font-weight:bold}#wfTutorialPanel .wfTutActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}#wfTutorialPanel button{padding:9px 11px;border-radius:6px}#wfTutorialPanel .wfTutGo{background:#dca44f;color:#17120a;font-weight:bold;border:0}
 @media(max-width:620px){#wfTutorialButton{left:8px;bottom:10px;padding:10px 12px}#wfTutorialPanel{left:8px;bottom:58px}}
+
+/* V5.12 planetary event engine */
+#wfDock [data-wfevent]{text-transform:none;min-height:40px;white-space:normal}
+#wfDock #wfEventStatus{margin-top:8px;line-height:1.6}
 </style></head>
 <body><div id="app">
 <header class="top"><div class="brand">STAR <span>///</span> PLANETARY LAB</div><small>GEOLOGY · CLIMATE · BIOSPHERE · DEEP TIME</small><div class="tag">SIMULATION 02</div></header>
@@ -160,8 +164,27 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 </div>
 <nav class="wfTabs" aria-label="All simulator systems">
 <button data-wftab="aria" data-search="aria assistant commands scientist help" class="wfActive">ARIA</button><button data-wftab="species" data-search="species designer creature create anatomy organism">SPECIES LAB</button><button data-wftab="experiments" data-search="timelines experiments alternate worlds snapshots rewind">TIMELINES</button><button data-wftab="planet" data-search="planet configuration settings world">PLANET</button><button data-wftab="records" data-search="database species registry fossils records">DATABASE</button>
-<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button><button data-wftab="catalog" data-search="1000 discoveries field guide encyclopedia science research catalogue">1000 DISCOVERIES</button><button data-wftab="features" data-search="1000 features upgrades simulation modules controls systems mechanics">1000 FEATURES</button><button data-wftab="advanced" data-search="10000 advanced modules fine tuning simulation micro features mechanics">10,000 ADVANCED</button><button data-wftab="billion" data-search="one billion procedural module combinations mega workshop 1000000000">1 BILLION LAB</button><button data-wftab="quintillion" data-search="quintillion 1000000000000000000 procedural feature combinations mega science workshop">1 QUINTILLION LAB</button></nav>
-<div class="wfPage wfShow" id="wfPage-aria">
+<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button><button data-wftab="catalog" data-search="1000 discoveries field guide encyclopedia science research catalogue">1000 DISCOVERIES</button><button data-wftab="features" data-search="1000 features upgrades simulation modules controls systems mechanics">1000 FEATURES</button><button data-wftab="advanced" data-search="10000 advanced modules fine tuning simulation micro features mechanics">10,000 ADVANCED</button><button data-wftab="billion" data-search="one billion procedural module combinations mega workshop 1000000000">1 BILLION LAB</button><button data-wftab="quintillion" data-search="quintillion 1000000000000000000 procedural feature combinations mega science workshop">1 QUINTILLION LAB</button><button data-wftab="events" data-search="events disasters meteor impact supervolcano ice age storms extinction ecosystem events">PLANETARY EVENTS</button></nav>
+<div class="wfPage" id="wfPage-events">
+ <b>PLANETARY EVENT ENGINE</b>
+ <p class="wfMuted">Trigger environmental events or let the world generate occasional events as the timeline advances. Effects are simplified sandbox changes, not precise scientific forecasts.</p>
+ <div class="wfCard"><b>EVENT CONTROLS</b>
+  <label for="wfEventFrequency">Automatic event frequency</label>
+  <select id="wfEventFrequency"><option value="0">Off</option><option value="0.0005">Very rare</option><option value="0.002" selected>Rare</option><option value="0.008">Occasional</option><option value="0.02">Frequent</option></select>
+  <div class="wfRow"><button id="wfEventToggle" class="primary">ENABLE AUTOMATIC EVENTS</button><button id="wfEventRandom">TRIGGER RANDOM EVENT</button></div>
+  <div class="wfMuted" id="wfEventStatus" aria-live="polite">Automatic events are disabled. Manual events are always available.</div>
+ </div>
+ <div class="wfCard"><b>GEOLOGICAL & ASTRONOMICAL</b>
+  <div class="wfRow"><button data-wfevent="impact">METEOR IMPACT</button><button data-wfevent="volcano">SUPER-VOLCANIC PERIOD</button><button data-wfevent="tectonic">TECTONIC UPLIFT</button><button data-wfevent="solar">STELLAR ACTIVITY</button></div>
+ </div>
+ <div class="wfCard"><b>CLIMATE & OCEANS</b>
+  <div class="wfRow"><button data-wfevent="ice">ICE AGE</button><button data-wfevent="warming">WARMING PERIOD</button><button data-wfevent="storm">GLOBAL STORM SEASON</button><button data-wfevent="bloom">OCEAN PRODUCTIVITY BLOOM</button></div>
+ </div>
+ <div class="wfCard"><b>ECOLOGICAL TRANSITIONS</b>
+  <div class="wfRow"><button data-wfevent="drought">PROLONGED DROUGHT</button><button data-wfevent="recovery">ECOSYSTEM RECOVERY</button><button data-wfevent="radiation">RADIATION PULSE</button><button data-wfevent="migration">MIGRATION PERIOD</button></div>
+ </div>
+ <div class="wfCard"><b>RECENT EVENT LOG</b><div id="wfEventLog" class="wfLog" aria-live="polite">No events triggered from this panel yet.</div></div>
+</div><div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Tell ARIA what you want to happen… e.g. Make the planet much hotter, add two moons, create a huge ocean, trigger a major volcanic period, or generate a new star system."></textarea><div class="wfMuted" style="margin:5px 0 8px">Describe an event or change naturally. ARIA interprets supported requests and tells you what it changed.</div>
 <button id="wfSend" class="primary">SEND TO ARIA</button><button id="wfHelp">COMMAND HELP</button>
@@ -1518,6 +1541,43 @@ function wf3DClose(){wf3DActive=false;cancelAnimationFrame(wf3DFrame);wfEl('wf3D
 wfEl('wfOpen3D').onclick=wf3DOpen;wfEl('wf3DExit').onclick=wf3DClose;wfEl('wfMapLayer').addEventListener('change',()=>{if(wf3DActive){wf3DBuild();}});
 const wf3DCanvas=wfEl('wf3DCanvas');wf3DCanvas.addEventListener('pointerdown',e=>{wf3DPointer={x:e.clientX,y:e.clientY};wf3DCanvas.setPointerCapture(e.pointerId)});wf3DCanvas.addEventListener('pointermove',e=>{if(!wf3DPointer)return;wf3DYaw+=(e.clientX-wf3DPointer.x)*.008;wf3DPitch=clamp(wf3DPitch+(e.clientY-wf3DPointer.y)*.008,-1.35,1.35);wf3DPointer={x:e.clientX,y:e.clientY}});wf3DCanvas.addEventListener('pointerup',()=>wf3DPointer=null);wf3DCanvas.addEventListener('pointercancel',()=>wf3DPointer=null);wf3DCanvas.addEventListener('wheel',e=>{e.preventDefault();wf3DSetZoom(wf3DZoom*Math.exp(e.deltaY*.0012))},{passive:false});
 wfEl('wf3DZoomIn').onclick=()=>wf3DSetZoom(wf3DZoom*.78);wfEl('wf3DZoomOut').onclick=()=>wf3DSetZoom(wf3DZoom/ .78);wfEl('wf3DZoomReset').onclick=()=>wf3DSetZoom(2.7);window.addEventListener('resize',()=>{if(wf3DActive)wf3DBuild()});
+
+
+/* V5.12: manual and optional automatic planetary event engine. */
+let wfEventAutomatic=false,wfEventCount=0,wfEventRecent=[];
+const wfEventDefinitions={
+ impact:{name:'Meteor impact',desc:'An impact winter followed by atmospheric dust and geological heating.',apply(){world.impactHeat=clamp((world.impactHeat||0)+.22,0,3);world.heat=clamp((world.heat||0)+.08,0,3);world.temp=clamp(world.temp-5,-250,2500);world.atmos=clamp(world.atmos+.015,0,2.5)}},
+ volcano:{name:'Super-volcanic period',desc:'Volcanic gases and aerosols alter the atmosphere and surface climate.',apply(){world.volcanism=clamp((world.volcanism||0)+.45,0,2);world.heat=clamp((world.heat||0)+.12,0,3);world.co2=clamp((world.co2||0)+3,0,100);world.temp=clamp(world.temp+8,-250,2500)}},
+ tectonic:{name:'Tectonic uplift',desc:'Mountain-building and crustal deformation increase regional relief.',apply(){world.tectonics=clamp((world.tectonics||0)+.35,0,1);world.plateDrift=(world.plateDrift||0)+.08;world.crust=clamp((world.crust||0)+.025,0,1)}},
+ solar:{name:'Stellar activity pulse',desc:'A temporary increase in incoming stellar energy perturbs the upper atmosphere.',apply(){world.temp=clamp(world.temp+6,-250,2500);world.mag=clamp((world.mag||0)-.025,0,1);wf.climate.cloud=clamp((wf.climate.cloud||0)+5,0,100)}},
+ ice:{name:'Ice age',desc:'A cold interval expands ice cover and reduces liquid surface water.',apply(){world.temp=clamp(world.temp-18,-250,2500);world.ice=clamp((world.ice||0)+.25,0,1);world.water=clamp(world.water-2,0,100);wf.climate.season='glacial'}},
+ warming:{name:'Warming period',desc:'A warm interval raises surface temperature and accelerates water loss.',apply(){world.temp=clamp(world.temp+16,-250,2500);world.ice=clamp((world.ice||0)-.12,0,1);world.water=clamp(world.water-1,0,100);wf.climate.season='warm'}},
+ storm:{name:'Global storm season',desc:'A high-energy atmospheric period increases cloud cover, rainfall and wind.',apply(){wf.climate.cloud=clamp((wf.climate.cloud||0)+18,0,100);wf.climate.rain=clamp((wf.climate.rain||0)+16,0,100);wf.climate.wind=clamp((wf.climate.wind||0)+22,0,100);world.water=clamp(world.water+1,0,100)}},
+ bloom:{name:'Ocean productivity bloom',desc:'A nutrient pulse increases marine primary productivity where liquid water is available.',apply(){wf.sim.plantBiomass=clamp((wf.sim.plantBiomass||0)+.12,0,5);wf.sim.nutrientStress=clamp((wf.sim.nutrientStress||0)-5,0,100);world.water=clamp(world.water+.5,0,100)}},
+ drought:{name:'Prolonged drought',desc:'Reduced rainfall and surface water place additional pressure on ecosystems.',apply(){wf.climate.rain=clamp((wf.climate.rain||0)-20,0,100);world.water=clamp(world.water-4,0,100);wf.sim.drought=clamp((wf.sim.drought||0)+18,0,100)}},
+ recovery:{name:'Ecosystem recovery',desc:'Favourable conditions allow surviving populations and primary productivity to recover.',apply(){wf.sim.ecosystemStability=clamp((wf.sim.ecosystemStability||0)+12,0,100);wf.sim.plantBiomass=clamp((wf.sim.plantBiomass||0)+.18,0,5);world.water=clamp(world.water+1,0,100)}},
+ radiation:{name:'Radiation pulse',desc:'A short-lived radiation stress increases mutation pressure in the simplified model.',apply(){(world.species||[]).forEach(sp=>{sp.mutation=clamp((sp.mutation||0)+.08,0,1);sp.adaptations=(sp.adaptations||0)+1})}},
+ migration:{name:'Migration period',desc:'Populations redistribute across available habitats and individual agents shift position.',apply(){(world.species||[]).forEach(sp=>(sp.agents||[]).forEach(a=>{a.x=clamp((Number(a.x)||0)+(Math.random()-.5)*.35,-.95,.95);a.y=clamp((Number(a.y)||0)+(Math.random()-.5)*.25,-.8,.8)}))}}
+};
+function wfEventRender(){
+ const status=wfEl('wfEventStatus'),toggle=wfEl('wfEventToggle'),log=wfEl('wfEventLog');
+ if(status)status.textContent=(wfEventAutomatic?'Automatic events ON':'Automatic events OFF')+' · '+wfEventCount+' event(s) recorded this session · frequency: '+(wfEl('wfEventFrequency')?.selectedOptions[0]?.text||'Rare');
+ if(toggle)toggle.textContent=wfEventAutomatic?'DISABLE AUTOMATIC EVENTS':'ENABLE AUTOMATIC EVENTS';
+ if(log)log.textContent=wfEventRecent.length?wfEventRecent.map(e=>e.year.toLocaleString()+' MYR · '+e.name+'\n'+e.desc).join('\n\n'):'No events triggered from this panel yet.';
+}
+function wfEventTrigger(id,automatic=false){
+ const def=wfEventDefinitions[id];if(!def)return;
+ try{def.apply();wfEventCount++;const entry={year:Number(year)||0,name:def.name,desc:def.desc};wfEventRecent.unshift(entry);wfEventRecent=wfEventRecent.slice(0,12);record(def.name,def.desc);if(typeof update==='function')update();if(typeof wfRender==='function')wfRender();wfEventRender();if(typeof wfLog==='function')wfLog((automatic?'Automatic event: ':'Event triggered: ')+def.name+'. '+def.desc)}catch(err){if(typeof wfLog==='function')wfLog('Event could not be applied: '+err.message);console.error('WorldForge event error',err)}
+}
+document.querySelectorAll('[data-wfevent]').forEach(b=>b.addEventListener('click',()=>wfEventTrigger(b.dataset.wfevent)));
+wfEl('wfEventToggle').onclick=()=>{wfEventAutomatic=!wfEventAutomatic;wfEventRender()};
+wfEl('wfEventRandom').onclick=()=>{const ids=Object.keys(wfEventDefinitions);wfEventTrigger(ids[Math.floor(Math.random()*ids.length)])};
+const wfEventStepBase=stepOne;
+stepOne=function(){wfEventStepBase();if(wfEventAutomatic){const p=Number(wfEl('wfEventFrequency').value)||0;if(p>0&&Math.random()<p){const ids=Object.keys(wfEventDefinitions);wfEventTrigger(ids[Math.floor(Math.random()*ids.length)],true)}}};
+const wfEventOpenBase=wfOpenTab;
+wfOpenTab=function(tab,anchor){wfEventOpenBase(tab,anchor);if(tab==='events')wfEventRender()};
+wfEl('wfEventFrequency').addEventListener('change',wfEventRender);
+wfEventRender();
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
