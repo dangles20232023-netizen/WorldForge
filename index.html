@@ -11,6 +11,11 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 
 /* ACCESSIBLE SYSTEM NAVIGATION */
 #wfDock .wfNavTools{padding:10px 10px 6px;border-bottom:1px solid #263348;background:#0d1929}
+/* V5.10 make the full systems menu immediately discoverable */
+#wfDock{width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 110px)}
+#wfDock .wfNavTools:before{content:"ALL WORLDGENERATION TOOLS · CHOOSE A SYSTEM BELOW";display:block;color:#e8b45f;font-size:10px;font-weight:bold;letter-spacing:.08em;margin:0 0 9px}
+#wfDock .wfTabs{max-height:34vh;overflow-y:auto;align-content:flex-start}
+#wfToggle{min-width:150px}
 #wfDock .wfNavSearchLabel{display:block;font-weight:bold;color:#e8b45f;margin-bottom:4px}
 #wfDock #wfNavSearch{font-size:13px;padding:10px;border-radius:6px;margin:0 0 8px}
 #wfDock .wfQuick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -137,8 +142,8 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 </aside></main>
 <footer class="bottom"><div class="year">WORLD AGE<br><b id="yearBottom">0 MYR</b></div><button class="primary" id="play">▶ RUN</button><button id="step1">+ 1 MYR</button><button id="step10">+ 10 MYR</button><button id="step100">+ 100 MYR</button><button id="step1000">+ 1 BYR</button><button id="wfBack" title="Go back one recorded step">◀ BACK</button><input id="wfTimeScrub" type="range" min="0" max="0" value="0" step="1" aria-label="Timeline history" style="width:130px;padding:0"><button id="wfForward" title="Go forward one recorded step">FORWARD ▶</button><button id="wfLive" title="Return to latest recorded time">LIVE</button><div class="bar"><i id="progress"></i></div><div class="spacer"></div><button id="new">NEW PLANET</button></footer></div>
 <div class="overlay" id="welcome"><div class="modal"><div class="tag">STAR SYSTEM GENERATOR · BUILD 0.2</div><h2>FORM A NEW PLANET</h2><p>Start with a young world. Its crust cools, tectonic plates move, oceans form, and atmospheric chemistry changes. If conditions permit, life can emerge, diversify and transform the planet.</p><div class="modalgrid"><div class="field"><label>World name</label><input id="startName" value="JEXUDE"></div><div class="field"><label>Archetype</label><select id="startType"><option value="rocky">Rocky terrestrial</option><option value="ocean">Ocean world</option><option value="ice">Ice world</option><option value="desert">Arid terrestrial</option></select></div></div><button class="primary" id="begin" type="button" style="width:100%;margin-top:10px">CREATE WORLD</button></div></div>
-<button id="wfToggle" type="button">WORLDFORGE V5.3 · ARIA</button>
-<section id="wfDock" aria-label="WorldForge V5.3 control centre" style="display:none">
+<button id="wfToggle" type="button" aria-controls="wfDock" aria-expanded="true">HIDE SYSTEMS MENU</button>
+<section id="wfDock" aria-label="WorldForge systems menu" style="display:block">
 <header><b>WORLDFORGE V5.3 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
 <div class="wfNavTools">
 <label class="wfNavSearchLabel" for="wfNavSearch">FIND A SYSTEM</label>
@@ -518,8 +523,8 @@ function wfCommand(raw){
  if(low.includes('experiment info')){wfLog(wf.experiments.length+' saved snapshots. Use the Timelines tab to compare or restore them.');return}
  wfLog('I do not recognise that command yet. Type help to see supported commands.');
 }
-wfEl('wfToggle').onclick=()=>{wfEl('wfDock').style.display=wfEl('wfDock').style.display==='none'?'block':'none';wfRender()};
-wfEl('wfClose').onclick=()=>wfEl('wfDock').style.display='none';
+wfEl('wfToggle').onclick=()=>{const open=wfEl('wfDock').style.display==='none';wfEl('wfDock').style.display=open?'block':'none';wfEl('wfToggle').textContent=open?'HIDE SYSTEMS MENU':'SHOW ALL SYSTEMS';wfEl('wfToggle').setAttribute('aria-expanded',String(open));if(open)wfRender()};
+wfEl('wfClose').onclick=()=>{wfEl('wfDock').style.display='none';wfEl('wfToggle').textContent='SHOW ALL SYSTEMS';wfEl('wfToggle').setAttribute('aria-expanded','false')};
 function wfOpenTab(tab,anchor){const b=document.querySelector('[data-wftab="'+tab+'"]');if(!b)return;document.querySelectorAll('[data-wftab]').forEach(x=>x.classList.toggle('wfActive',x===b));document.querySelectorAll('.wfPage').forEach(x=>x.classList.toggle('wfShow',x.id==='wfPage-'+tab));wfRender();if(tab==='creature')wfAiRender();if(tab==='anatomy')wfAnatomyRender();if(anchor){setTimeout(()=>{const target=wfEl(anchor);if(target)target.scrollIntoView({behavior:'smooth',block:'center'});},40)}}
 document.querySelectorAll('[data-wftab]').forEach(b=>b.onclick=()=>wfOpenTab(b.dataset.wftab));
 document.querySelectorAll('[data-wfquick]').forEach(b=>b.onclick=()=>wfOpenTab(b.dataset.wfquick,b.dataset.wfanchor||null));
