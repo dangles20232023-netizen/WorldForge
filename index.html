@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAR — Planetary Evolution Simulator 2</title>
+<style>
+:root{--bg:#060910;--panel:#0b1220;--line:#344258;--muted:#91a0b4;--txt:#e8eef7;--gold:#e8b45f;--cyan:#7dd4df;--green:#8fd19e}
+*{box-sizing:border-box}body{margin:0;background:#050811;color:var(--txt);font:12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.025em}button,input,select{font:inherit;color:inherit;background:#111d2d;border:1px solid var(--line);padding:8px}button{cursor:pointer;text-transform:uppercase;font-size:10px;letter-spacing:.08em}button:hover{border-color:var(--gold);color:var(--gold)}button.primary{background:#dca44f;color:#15100a;border-color:#f0c47e;font-weight:bold}#app{height:100vh;min-height:650px;display:grid;grid-template-rows:46px 1fr 62px}.top,.bottom{display:flex;align-items:center;gap:12px;padding:0 14px;background:#080d17;border-color:#263348}.top{border-bottom:1px solid}.bottom{border-top:1px solid}.brand{font-weight:bold;letter-spacing:.2em}.brand span{color:var(--gold)}.top small{color:var(--muted);flex:1;text-align:center;font-size:9px}.tag{border:1px solid #416071;color:var(--cyan);padding:5px 7px;font-size:9px}
+main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height:0}.side{padding:10px;overflow:auto;background:#080e19;border-right:1px solid #273448}.side.right{border:0;border-left:1px solid #273448}.section{border:1px solid var(--line);margin-bottom:10px;background:#0a111e}.head{background:#152236;padding:8px 10px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.15em;color:#d0d9e7}.body{padding:9px}.field{display:grid;gap:5px;margin:8px 0}.field label{font-size:9px;color:var(--muted);text-transform:uppercase}.field input,.field select{width:100%;background:#080f1b}.tiny{font-size:9px;color:var(--muted);line-height:1.5}.stat{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #202d40;font-size:10px}.stat b{color:var(--gold);font-weight:normal;text-align:right}.viewport{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at center,#121c30,#060a13 65%,#03050a)}canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:12px;left:12px;padding:9px 11px;background:#070c16e8;border:1px solid #59677d;min-width:140px}.hud.right{left:auto;right:12px;text-align:right}.hud strong{font-size:15px;letter-spacing:.12em}.hud small{display:block;color:var(--muted);font-size:9px;line-height:1.6;margin-top:4px}.event{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(650px,90%);padding:9px 12px;text-align:center;background:#080e19ed;border:1px solid #4a5b72;font-size:10px;line-height:1.5;color:#d2dbe7}.bottom .spacer{flex:1}.year{color:var(--muted);min-width:108px;font-size:9px}.year b{font-size:14px;color:var(--txt)}.bar{height:3px;background:#29384e;width:130px}.bar i{display:block;height:100%;background:var(--gold);width:0}.meter{height:4px;background:#1b2a3d;margin-top:4px}.meter i{display:block;height:100%;background:var(--cyan)}.record{padding:7px 0;border-bottom:1px solid #202d40}.record b{color:var(--gold);font-size:10px}.record .tiny{margin-top:4px}.pill{display:inline-block;border:1px solid #43556b;padding:3px 5px;font-size:8px;color:var(--cyan);margin:2px}.overlay{position:fixed;inset:0;background:#02040be8;display:grid;place-items:center;z-index:3}.modal{width:min(520px,92vw);padding:20px;border:1px solid #65758c;background:#0b1321;box-shadow:0 20px 90px #000}.modal h2{font-size:16px;letter-spacing:.16em}.modal p{color:var(--muted);font-size:11px;line-height:1.7}.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.species{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #202d40}.species span:first-child{color:#dbe6f3}.species span:last-child{color:var(--green);font-size:9px}
+@media(max-width:900px){main{grid-template-columns:215px 1fr}.side.right{display:none}}@media(max-width:620px){#app{height:100dvh;grid-template-rows:42px 1fr auto}.top small{display:none}main{grid-template-columns:1fr}.side{display:none}.bottom{flex-wrap:wrap;padding:7px}.bar{display:none}.bottom button{padding:7px 6px}}
+</style></head>
+<body><div id="app">
+<header class="top"><div class="brand">STAR <span>///</span> PLANETARY LAB</div><small>GEOLOGY · CLIMATE · BIOSPHERE · DEEP TIME</small><div class="tag">SIMULATION 02</div></header>
+<main>
+<aside class="side">
+ <div class="section"><div class="head">PLANET CONFIGURATION</div><div class="body">
+  <div class="field"><label>Planet name</label><input id="planetName" value="JEXUDE" maxlength="18"></div>
+  <div class="field"><label>Planet archetype</label><select id="planetType"><option value="rocky">Rocky terrestrial</option><option value="ocean">Ocean world</option><option value="ice">Ice world</option><option value="desert">Arid terrestrial</option></select></div>
+  <div class="field"><label>Planet size · Earth radii</label><input id="size" type="range" min=".55" max="1.7" step=".05" value="1"><div class="tiny" id="sizeVal">1.00 R⊕</div></div>
+  <div class="field"><label>Orbit · AU</label><input id="orbit" type="range" min=".45" max="2.5" step=".01" value="1"><div class="tiny" id="orbitVal">1.00 AU</div></div>
+  <div class="field"><label>Star class</label><select id="star"><option value="yellow">Yellow dwarf</option><option value="orange">Orange dwarf</option><option value="red">Red dwarf</option><option value="blue">Blue giant</option></select></div>
+  <button class="primary" id="apply" style="width:100%">Apply world settings</button>
+ </div></div>
+ <div class="section"><div class="head">PLANETARY IMPACTS</div><div class="body">
+  <div class="field"><label>Water-bearing material</label><input id="waterImpact" type="range" min="0" max="100" value="30"><div class="tiny" id="waterVal">30 impact units</div></div>
+  <div class="field"><label>Iron-rich / rocky material</label><input id="rockImpact" type="range" min="0" max="100" value="25"><div class="tiny" id="rockVal">25 impact units</div></div>
+  <button id="impact" style="width:100%">Deliver impactor</button>
+  <p class="tiny">Impacts can add water, build the crust, increase internal heat and trigger temporary climate disruption.</p>
+ </div></div>
+ <div class="section"><div class="head">GEOLOGICAL SYSTEMS</div><div class="body">
+  <div class="stat"><span>Crust formation</span><b id="crust">0%</b></div><div class="stat"><span>Tectonic activity</span><b id="tectonics">Dormant</b></div><div class="stat"><span>Volcanism</span><b id="volcanism">Extreme</b></div><div class="stat"><span>Magnetic field</span><b id="mag">None</b></div>
+ </div></div>
+</aside>
+<section class="viewport"><canvas id="world"></canvas>
+ <div class="hud"><strong id="yearTop">0 MYR</strong><small id="worldLabel">JEXUDE · FORMATION<br>STAR SYSTEM: YELLOW DWARF</small></div>
+ <div class="hud right"><strong id="speciesTop">0</strong><small>SPECIES<br><span id="tempTop">SURFACE: --</span><br><span id="waterTop">WATER: 0%</span><br><span id="oceanTop">OCEANS: NONE</span></small></div>
+ <div class="event" id="event">A young planet forms from a disk of dust, rock and metal. Advance time to begin its geological history.</div>
+</section>
+<aside class="side right">
+ <div class="section"><div class="head">CLIMATE & ATMOSPHERE</div><div class="body">
+  <div class="stat"><span>Mean temperature</span><b id="temp">--</b></div><div class="stat"><span>Atmospheric pressure</span><b id="pressure">--</b></div><div class="stat"><span>Water coverage</span><b id="water">0%</b></div><div class="stat"><span>Oxygen</span><b id="oxygen">0%</b></div><div class="stat"><span>Carbon dioxide</span><b id="co2">--</b></div>
+ </div></div>
+ <div class="section"><div class="head">BIOSPHERE & FOOD WEB</div><div class="body">
+  <div class="stat"><span>Habitability</span><b id="habit">0%</b></div><div class="stat"><span>Species richness</span><b id="richness">0</b></div><div class="stat"><span>Complexity</span><b id="complexity">None</b></div><div class="stat"><span>Extinct species</span><b id="extinct">0</b></div>
+  <div class="stat"><span>Total population</span><b id="totalPop">0</b></div>
+  <div class="stat"><span>Average adaptation</span><b id="adaptation">0</b></div>
+  <div id="speciesList" class="tiny" style="margin-top:8px">No known organisms.</div>
+  <div class="head" style="margin:10px -9px 0">SELECTED ORGANISM</div>
+  <div id="organismDetail" class="tiny" style="padding-top:8px">Select a lineage to inspect its genetics.</div>
+  <div class="head" style="margin:10px -9px 0">FOOD WEB</div>
+  <div id="foodWeb" class="tiny" style="padding-top:8px">No food web established.</div>
+ </div></div>
+ <div class="section"><div class="head">EVOLUTIONARY & GEOLOGICAL RECORD</div><div class="body" id="history"><div class="tiny">No major events recorded.</div></div></div>
+ <div class="section"><div class="head">SIMULATION</div><div class="body"><div class="field"><label>Speed</label><select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="100">100×</option><option value="1000">1,000×</option></select></div><button id="reset" style="width:100%">Reset timeline</button></div></div>
+</aside></main>
+<footer class="bottom"><div class="year">WORLD AGE<br><b id="yearBottom">0 MYR</b></div><button class="primary" id="play">▶ RUN</button><button id="step1">+ 1 MYR</button><button id="step10">+ 10 MYR</button><button id="step100">+ 100 MYR</button><button id="step1000">+ 1 BYR</button><div class="bar"><i id="progress"></i></div><div class="spacer"></div><button id="new">NEW PLANET</button></footer></div>
+<div class="overlay" id="welcome"><div class="modal"><div class="tag">STAR SYSTEM GENERATOR · BUILD 0.2</div><h2>FORM A NEW PLANET</h2><p>Start with a young world. Its crust cools, tectonic plates move, oceans form, and atmospheric chemistry changes. If conditions permit, life can emerge, diversify and transform the planet.</p><div class="modalgrid"><div class="field"><label>World name</label><input id="startName" value="JEXUDE"></div><div class="field"><label>Archetype</label><select id="startType"><option value="rocky">Rocky terrestrial</option><option value="ocean">Ocean world</option><option value="ice">Ice world</option><option value="desert">Arid terrestrial</option></select></div></div><button class="primary" id="begin" style="width:100%;margin-top:10px">CREATE WORLD</button></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
+let W=0,H=0,world={},year=0,running=false,last=0,events=[],pulse=0,run=1,seed=1;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rand=(a,b)=>a+Math.random()*(b-a);
+const speciesKinds=[
+ ['Chemotrophs','microbial','chemical energy','microbe'],['Photosynthetic mats','microbial','sunlight','producer'],['Predatory microbes','microbial','microbes','predator'],['Colonial swimmers','simple multicellular','microbes','grazer'],['Filter grazers','multicellular','plankton','grazer'],['Armoured crawlers','multicellular','detritus','decomposer'],['Active hunters','multicellular','small animals','predator'],['Burrowing decomposers','multicellular','organic matter','decomposer'],['Gliding surface-feeders','complex multicellular','plants and microbes','omnivore'],['Reef builders','complex multicellular','plankton','filter feeder']];
+const bodyPlans=['spherical cell','branching colony','soft-bodied swimmer','segmented crawler','radial filter-feeder','armoured oval','bilateral hunter','burrowing worm-form','gliding membrane body','branching reef colony'];
+const traitPool=['heat tolerance','cold tolerance','armour plating','improved mobility','light sensitivity','water conservation','efficient digestion','camouflage','cooperative behaviour','larger sensory organs','rapid reproduction','toxin resistance'];
+function resize(){let r=canvas.getBoundingClientRect();W=r.width;H=r.height;canvas.width=Math.floor(W*devicePixelRatio);canvas.height=Math.floor(H*devicePixelRatio);ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+window.addEventListener('resize',resize);
+function record(title,desc){events.unshift({t:year,title,desc});events=events.slice(0,9);$('history').innerHTML=events.map(e=>`<div class="record"><b>${e.title} · ${e.t.toLocaleString()} MYR</b><div class="tiny">${e.desc}</div></div>`).join('')}
+function create(name,type){year=0;running=false;run++;seed=Math.random()*10000;events=[];world={name:name.toUpperCase(),type,size:1,orbit:1,star:'yellow',temp:type==='ice'?-60:type==='desert'?90:1400,water:type==='ocean'?22:type==='ice'?8:0,atmos:type==='ice'?.35:.12,oxygen:0,co2:75,crust:0,heat:1,tectonics:0,mag:0,life:false,species:[],extinct:0,complexity:0,plateDrift:0,impactHeat:0,ice:0,oceans:false,volcanism:1,historySeed:seed};$('play').textContent='▶ RUN';$('planetName').value=world.name;$('planetType').value=type;$('startName').value=world.name;$('startType').value=type;record('Planetary accretion','Rock and metal collect into a young, intensely heated world.');update()}
+function hab(){let thermal=Math.exp(-Math.pow((world.temp-17)/48,2)),water=clamp(world.water/18,0,1),air=clamp(world.atmos/.65,0,1);return clamp(thermal*water*air*(world.mag>.15?1:.72),0,1)}
+function addSpecies(index,parent=null){
+ let base=speciesKinds[Math.min(index,speciesKinds.length-1)],suffix=['A','B','C','D','E','F','G','H'][Math.floor(Math.random()*8)];
+ let genes=parent?{size:parent.genes.size,speed:parent.genes.speed,metabolism:parent.genes.metabolism,defence:parent.genes.defence,reproduction:parent.genes.reproduction,tolerance:parent.genes.tolerance}:{size:rand(.3,1.2),speed:rand(.2,1),metabolism:rand(.3,1),defence:rand(.1,.9),reproduction:rand(.3,1),tolerance:rand(.2,.9)};
+ let body=parent?parent.body:bodyPlans[Math.min(index,bodyPlans.length-1)];
+ let s={id:Math.random().toString(36).slice(2,8),name:parent?parent.name+' variant '+suffix:base[0]+' '+suffix,kind:base[1],diet:parent?parent.diet:base[2],role:parent?parent.role:base[3],body,age:0,pop:Math.floor(rand(45,120)),trait:parent?parent.trait:traitPool[Math.floor(Math.random()*traitPool.length)],genes,fitness:0,adaptations:0,mutation:0,agents:Array.from({length:18},()=>({x:rand(-.85,.85),y:rand(-.7,.7),heading:rand(0,Math.PI*2),energy:rand(.4,1)}))};
+ world.species.push(s);world.complexity=Math.max(world.complexity,index>=7?3:index>=4?2:index>=3?1:0);
+ record('New lineage: '+s.name,'Body plan: '+s.body+'. Diet: '+s.diet+'. The population begins with inherited genetic variation.');
+}
+function stepOne(){
+ year++;let t=world.type==='ice'?-18:world.type==='desert'?38:world.type==='ocean'?26:20;
+ let starFactor={red:.72,orange:.86,yellow:1,blue:1.45}[world.star]||1;
+ let target= t*Math.sqrt(starFactor)/Math.sqrt(world.orbit);
+ let cooling=.0017+world.crust*.0002;
+ world.temp+=(target-world.temp)*cooling;
+ world.temp+=world.atmos*.004+world.impactHeat;world.impactHeat*=.985;
+ world.crust=clamp(world.crust+.0011,0,1);
+ world.heat=Math.max(0,world.heat-.0009);
+ world.tectonics=clamp(world.heat*(world.size>.8?1:.5),0,1);
+ world.volcanism=world.heat;
+ world.mag=clamp(world.mag+(world.heat>.2?.00035:-.0001),0,1);
+ world.plateDrift+=world.tectonics*.0007;
+ world.co2=clamp(world.co2-world.crust*.002+world.volcanism*.003,0,100);
+ world.atmos=clamp(world.atmos+(world.volcanism*.0004)-.00005,0,2.5);
+ if(world.temp<95&&world.temp>-85){world.water=clamp(world.water+.004,0,100);if(world.water>7&&!world.oceans){world.oceans=true;record('First persistent oceans','Surface temperatures permit liquid water to accumulate in low basins.')}}
+ else if(world.temp>=95){world.water=Math.max(0,world.water-.003)}
+ if(world.temp<0)world.ice=clamp(world.ice+.0008,0,1);else world.ice=Math.max(0,world.ice-.0008);
+ if(year===250)record('Early crust stabilises','A solid outer crust forms over the cooling mantle.');
+ if(year===700&&world.tectonics>.2)record('Plate tectonics begin','Large crustal plates move, collide and recycle surface material.');
+ if(year===1000&&world.water>5)record('Hydrological cycle','Evaporation and precipitation begin reshaping the surface.');
+ if(!world.life&&year>1000&&hab()>.28&&world.water>5){world.life=true;addSpecies(0);record('Abiogenesis','Self-replicating chemistry gives rise to the earliest simple life.')}
+ if(world.life){
+   world.species.forEach(s=>{
+     s.age++;
+     let climateFit=clamp(1-Math.abs(world.temp-18)/(100+ s.genes.tolerance*80),.08,1);
+     let foodFit=s.role==='producer'?1:clamp(.35+world.species.length*.07,.25,1);
+     let habitatFit=world.water>8?1:clamp(world.water/12,.15,1);
+     s.fitness=climateFit*foodFit*habitatFit*(.55+s.genes.defence*.25+s.genes.metabolism*.2);
+     let growth=(s.genes.reproduction-.45)*.025+(s.fitness-.5)*.045;
+     s.pop=clamp(Math.floor(s.pop*(1+growth+rand(-.012,.012))),1,2000000000);
+     // Representative individual organisms move, forage and use energy each simulated year.
+     s.agents.forEach(a=>{
+       a.heading+=(Math.random()-.5)*.32;
+       let stride=.003+s.genes.speed*.006;
+       a.x+=Math.cos(a.heading)*stride;a.y+=Math.sin(a.heading)*stride;
+       if(Math.abs(a.x)>.9||Math.abs(a.y)>.78)a.heading+=Math.PI*.75;
+       a.x=clamp(a.x,-.9,.9);a.y=clamp(a.y,-.78,.78);
+       a.energy=clamp(a.energy+(.02*s.fitness)-.012,0,1);
+     });
+     if(Math.random()<.018){let a=s.agents[Math.floor(Math.random()*s.agents.length)];if(a&&s.agents.length<50)s.agents.push({x:a.x+rand(-.04,.04),y:a.y+rand(-.04,.04),heading:rand(0,6.28),energy:.7})}
+     if(Math.random()<.006&&s.agents.length>8)s.agents.pop();
+   });
+   if(year%100===0&&Math.random()<hab()*.7&&world.species.length<10){let idx=world.species.length;addSpecies(idx)}
+   if(year%160===0&&world.species.length>0&&Math.random()<.65){
+     let parent=world.species[Math.floor(Math.random()*world.species.length)];
+     let gene=['size','speed','metabolism','defence','reproduction','tolerance'][Math.floor(Math.random()*6)];
+     let before=parent.genes[gene];parent.genes[gene]=clamp(before+rand(-.12,.12),.05,1.5);parent.mutation++;
+     parent.trait=traitPool[Math.floor(Math.random()*traitPool.length)];
+     if(parent.mutation%3===0)parent.adaptations++;
+     record('Genetic mutation',parent.name+' develops variation in '+gene+'. Natural selection will determine whether it spreads.');
+   }
+   if(year%600===0&&world.species.length>0&&world.species.length<12&&Math.random()<.55){
+     let parent=world.species[Math.floor(Math.random()*world.species.length)];
+     if(parent.pop>80){addSpecies(world.species.length,parent);record('Speciation event',parent.name+' gives rise to a reproductively distinct descendant lineage.')}
+   }
+   if(year%250===0&&world.species.length>=3&&Math.random()<.25){
+     let vulnerable=world.species.filter(s=>s.fitness<.35);
+     if(vulnerable.length){let victim=vulnerable[Math.floor(Math.random()*vulnerable.length)];world.extinct+=victim.pop;world.species=world.species.filter(s=>s!==victim);record('Lineage extinction',victim.name+' disappears as environmental conditions shift.')}
+   }
+   if(year%500===0&&world.complexity>=2&&world.oxygen<20){world.oxygen=clamp(world.oxygen+rand(.2,1.2),0,21);record('Atmospheric oxygenation','Photosynthetic organisms gradually increase free oxygen in the atmosphere.')}
+   if(year%750===0&&world.species.length>0){let s=world.species[Math.floor(Math.random()*world.species.length)];s.trait=traitPool[Math.floor(Math.random()*traitPool.length)];s.adaptations++;record('Evolutionary adaptation',s.name+' spreads a new adaptation: '+s.trait+'.')}
+ }
+ if(year%1000===0&&Math.random()<.08){world.impactHeat+=rand(.2,2);world.temp+=rand(3,15);world.extinct+=world.species.length?Math.floor(world.species.length*.1):0;record('Major impact event','An asteroid collision alters climate and geology for a time.')}
+}
+function advance(n){for(let i=0;i<n;i++)stepOne();update()}
+function showSpecies(id,lock=true){let s=world.species.find(x=>x.id===id);if(!s)return;let g=s.genes;$('organismDetail').dataset.locked=lock?'1':'';$('organismDetail').innerHTML=`<b style="color:#e8b45f">${s.name}</b><br>Body plan: ${s.body}<br>Diet: ${s.diet}<br>Ecological role: ${s.role}<br>Population: ${s.pop.toLocaleString()}<br>Adaptations: ${s.adaptations}<br>Mutations: ${s.mutation}<br><br><b>GENETIC TRAITS</b><br>Body size: ${g.size.toFixed(2)}<div class="meter"><i style="width:${clamp(g.size/1.5*100,0,100)}%"></i></div>Speed: ${g.speed.toFixed(2)}<div class="meter"><i style="width:${clamp(g.speed/1.5*100,0,100)}%"></i></div>Metabolism: ${g.metabolism.toFixed(2)}<div class="meter"><i style="width:${clamp(g.metabolism/1.5*100,0,100)}%"></i></div>Defence: ${g.defence.toFixed(2)}<div class="meter"><i style="width:${clamp(g.defence/1.5*100,0,100)}%"></i></div>Reproduction: ${g.reproduction.toFixed(2)}<div class="meter"><i style="width:${clamp(g.reproduction/1.5*100,0,100)}%"></i></div>Environmental tolerance: ${g.tolerance.toFixed(2)}<div class="meter"><i style="width:${clamp(g.tolerance/1.5*100,0,100)}%"></i></div><br><span style="color:#8fd19e">Current adaptation: ${s.trait}</span>`}
+function update(){let age=year>=1000?(year/1000).toFixed(2)+' BYR':year+' MYR';$('yearTop').textContent=age;$('yearBottom').textContent=age;$('worldLabel').innerHTML=world.name+' · '+(world.life?'BIOSPHERE ACTIVE':'GEOLOGICAL EVOLUTION')+'<br>STAR SYSTEM: '+world.star.toUpperCase()+' DWARF';$('speciesTop').textContent=world.species.length;$('temp').textContent=Math.round(world.temp)+' °C';$('tempTop').textContent='SURFACE: '+Math.round(world.temp)+' °C';$('pressure').textContent=(world.atmos*1.0).toFixed(2)+' atm';$('water').textContent=world.water.toFixed(1)+'%';$('waterTop').textContent='WATER: '+world.water.toFixed(1)+'%';$('oxygen').textContent=world.oxygen.toFixed(1)+'%';$('co2').textContent=world.co2.toFixed(1)+'%';$('oceanTop').textContent='OCEANS: '+(world.oceans?'PRESENT':'NONE');$('crust').textContent=Math.round(world.crust*100)+'%';$('tectonics').textContent=world.tectonics>.6?'Active':world.tectonics>.15?'Moderate':'Dormant';$('volcanism').textContent=world.volcanism>.6?'High':world.volcanism>.2?'Moderate':'Low';$('mag').textContent=world.mag>.5?'Strong':world.mag>.1?'Weak':'None';$('habit').textContent=Math.round(hab()*100)+'%';$('richness').textContent=world.species.length;$('complexity').textContent=['None','Microbial','Simple multicellular','Complex multicellular'][world.complexity]||'Complex multicellular';$('extinct').textContent=world.extinct;$('totalPop').textContent=world.species.reduce((n,s)=>n+s.pop,0).toLocaleString();$('adaptation').textContent=world.species.reduce((n,s)=>n+s.adaptations,0);$('progress').style.width=(year%1000)/10+'%';$('sizeVal').textContent=(+$('size').value).toFixed(2)+' R⊕';$('orbitVal').textContent=(+$('orbit').value).toFixed(2)+' AU';$('waterVal').textContent=$('waterImpact').value+' impact units';$('rockVal').textContent=$('rockImpact').value+' impact units';$('speciesList').innerHTML=world.species.length?world.species.map(s=>`<div class="species" data-species="${s.id}" style="cursor:pointer"><span>${s.name}<br><small style="color:#8294a9">${s.body} · ${s.diet}</small></span><span>${s.pop.toLocaleString()}<br><small>${s.role}</small></span></div>`).join(''):'<span class="tiny">No known organisms. Conditions may not yet support life.';
+ $('speciesList').querySelectorAll('[data-species]').forEach(el=>el.onclick=()=>showSpecies(el.dataset.species));
+ $('foodWeb').innerHTML=world.species.length?'<div>☀ Producers → grazers → predators</div>'+world.species.map(s=>`<div style="padding:3px 0;color:${s.role==='producer'?'#9bd38f':s.role==='predator'?'#e4a17d':'#b7cce0'}">${s.name} <span style="color:#71849b">(${s.role})</span></div>`).join(''):'No feeding relationships yet.';
+ if(world.species.length&&!$('organismDetail').dataset.locked){let s=world.species[0];showSpecies(s.id,false)}$('event').textContent=world.life?world.species.length+' known lineages are adapting to climate, competition and available ecological niches.':world.oceans?'Liquid water is stable. Prebiotic chemistry may eventually produce the first living systems.':'The planet is cooling and its surface is changing through volcanism, impacts and crust formation.'}
+function draw(){ctx.clearRect(0,0,W,H);let cx=W*.52,cy=H*.5,sx=cx-W*.3,sy=cy-H*.18;for(let i=0;i<230;i++){let x=(i*173.7+seed*7)%W,y=(i*97.3+seed*11)%H;ctx.fillStyle='rgba(185,207,244,'+(.15+(i%6)*.08)+')';ctx.fillRect(x,y,1,1)}
+ let orbitR=Math.min(W,H)*(.22+world.orbit*.13);ctx.beginPath();ctx.ellipse(sx,sy,orbitR*1.45,orbitR*.84,-.2,0,Math.PI*2);ctx.setLineDash([2,7]);ctx.strokeStyle='#344158';ctx.stroke();ctx.setLineDash([]);
+ let colors={yellow:'#ffd16c',orange:'#ff9b57',red:'#ff675d',blue:'#9fcaff'},sc=colors[world.star]||colors.yellow;let sg=ctx.createRadialGradient(sx,sy,2,sx,sy,80);sg.addColorStop(0,'#fff8d7');sg.addColorStop(.18,sc);sg.addColorStop(1,'transparent');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,sy,80,0,7);ctx.fill();ctx.fillStyle=sc;ctx.beginPath();ctx.arc(sx,sy,18,0,7);ctx.fill();
+ let a=year/240+seed,px=sx+Math.cos(a)*orbitR*1.45,py=sy+Math.sin(a)*orbitR*.84,pr=Math.min(W,H)*.15*world.size;
+ let glow=ctx.createRadialGradient(px,py,pr*.8,px,py,pr*1.65);glow.addColorStop(0,'rgba(0,0,0,0)');glow.addColorStop(.75,'rgba(89,161,207,.12)');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(px,py,pr*1.65,0,7);ctx.fill();
+ let ocean=world.water>8,base=world.temp>500?'#ad4d29':world.type==='ice'?'#a8c9d9':world.type==='desert'?'#a77d4c':'#397b58';let grad=ctx.createRadialGradient(px-pr*.35,py-pr*.4,pr*.04,px,py,pr);grad.addColorStop(0,'#d5b58b');grad.addColorStop(.55,base);grad.addColorStop(1,'#111827');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.clip();
+ // stylised continent silhouettes: deterministic irregular patches
+ if(ocean){ctx.fillStyle='#246f9b';ctx.fillRect(px-pr,py-pr,pr*2,pr*2)}
+ for(let i=0;i<9;i++){let x=px+Math.sin(i*17+seed)*pr*.58,y=py+Math.cos(i*9+seed)*pr*.52;ctx.beginPath();for(let j=0;j<14;j++){let q=j/14*Math.PI*2,rad=pr*(.13+((i*13+j*7)%11)/100);let xx=x+Math.cos(q)*rad*(1+.18*Math.sin(q*3+i)),yy=y+Math.sin(q)*rad*.6; j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.closePath();ctx.fillStyle=world.temp>500?'#d76a37':world.ice>.5?'#e5edf2':ocean?'#60965c':'#ba925d';ctx.fill()}
+ if(world.ice>.1){ctx.fillStyle='rgba(225,242,250,'+world.ice*.8+')';ctx.beginPath();ctx.ellipse(px,py-pr*.55,pr*.65,pr*.25,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(px,py+pr*.55,pr*.65,pr*.25,0,0,7);ctx.fill()}
+ // tectonic boundaries
+ if(world.tectonics>.1){ctx.strokeStyle='rgba(255,214,134,'+world.tectonics*.7+')';ctx.lineWidth=1;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(px-pr*.8,py-pr*.5+i*pr*.25);ctx.bezierCurveTo(px-pr*.2,py-pr*.8+i*pr*.3,px+pr*.2,py+pr*.5-i*pr*.2,px+pr*.8,py+pr*.45-i*pr*.15);ctx.stroke()}}
+ // organisms as tiny dots
+ if(world.life){world.species.forEach((sp,si)=>{let color=['#d6e58d','#f1cb70','#91d6bd','#d6a9e8','#e99c85','#a9c8f0'][si%6];sp.agents.forEach((a,ai)=>{let x=px+a.x*pr,y=py+a.y*pr;ctx.fillStyle=color;ctx.beginPath();if(sp.body.includes('crawler')||sp.body.includes('worm')){ctx.ellipse(x,y,2.8,1.3,a.heading,0,7)}else if(sp.body.includes('colony')||sp.body.includes('reef')){ctx.arc(x,y,2.2,0,7);ctx.arc(x+2,y-1,1.2,0,7)}else{ctx.moveTo(x+2.8,y);ctx.lineTo(x-2,y-1.8);ctx.lineTo(x-1.2,y+1.8);ctx.closePath()}ctx.fill()})})}
+ ctx.restore();if(pulse>0){ctx.strokeStyle='rgba(255,183,83,'+pulse+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,pr*(1.1+pulse*.5),0,7);ctx.stroke();pulse*=.94}
+ ctx.fillStyle='#d7e0ec';ctx.font='10px monospace';ctx.fillText(world.name,px-pr,py+pr+18)}
+function loop(t){if(running&&t-last>130){advance(+$('speed').value);last=t}draw();requestAnimationFrame(loop)}
+$('play').onclick=()=>{running=!running;$('play').textContent=running?'Ⅱ PAUSE':'▶ RUN';last=performance.now()};
+$('step1').onclick=()=>advance(1);$('step10').onclick=()=>advance(10);$('step100').onclick=()=>advance(100);$('step1000').onclick=()=>advance(1000);
+$('apply').onclick=()=>{world.name=$('planetName').value.toUpperCase()||'UNTITLED';world.type=$('planetType').value;world.size=+$('size').value;world.orbit=+$('orbit').value;world.star=$('star').value;record('Orbital parameters adjusted','The operator changed planetary size, orbit or stellar classification.');update()};
+$('impact').onclick=()=>{let w=+$('waterImpact').value,r=+$('rockImpact').value;world.water=clamp(world.water+w*.16,0,100);world.heat=clamp(world.heat+r*.002,0,1);world.impactHeat+=r*.035+w*.015;world.atmos=clamp(world.atmos+w*.0008,0,2.5);pulse=1;record('Impactor delivery','Water-bearing material and iron-rich rock were added to the planet. Surface heating and atmospheric changes follow.');update()};
+$('reset').onclick=()=>{if(confirm('Reset the current planet timeline?'))create(world.name,world.type)};
+$('new').onclick=()=>$('welcome').classList.remove('hidden');
+$('begin').onclick=()=>{$('welcome').classList.add('hidden');create($('startName').value||'JEXUDE',$('startType').value)};
+$('size').oninput=()=> $('sizeVal').textContent=(+$('size').value).toFixed(2)+' R⊕';$('orbit').oninput=()=> $('orbitVal').textContent=(+$('orbit').value).toFixed(2)+' AU';
+$('waterImpact').oninput=()=> $('waterVal').textContent=$('waterImpact').value+' impact units';$('rockImpact').oninput=()=> $('rockVal').textContent=$('rockImpact').value+' impact units';
+resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
+})();
+</script></body></html>
