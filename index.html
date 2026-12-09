@@ -687,6 +687,27 @@ wfRender=function(){
  if(wfEl('wfBodies'))wfEl('wfBodies').textContent=(wf.bodies||[]).map(x=>x.name+' · '+x.type+' · '+x.orbit+' AU · '+Math.round(x.temp||0)+' °C · water '+Number(x.water||0).toFixed(1)+'% · habitability '+Math.round((x.habitability||0)*100)+'% · moons '+x.moons+(x.rings?' · rings':'' )).join('\n')||'No additional bodies recorded.';
 };
 
+
+/* V5.2 ARIA command expansion and scientific report integration */
+const wfCommandV52=wfCommand;
+wfCommand=function(raw){
+ const cmd=String(raw||'').trim(),low=cmd.toLowerCase();
+ if(low==='health report'||low==='ecosystem health'){wfHealthRender();wfLog(wfEl('wfHealthReport').textContent);return}
+ if(low==='earth report'||low==='geology report'){wfSimRender();wfLog(wfAirText()+'\n\n'+wfCycleText()+'\n\n'+wfGeoText());return}
+ if(low==='biosphere report'){wfSimRender();wfLog(wfBiosphereText()+'\n\n'+wfEcoAssessment());return}
+ if(low==='randomize surface'||low==='randomise surface'){wf.regions=[];wfTerrainSeed();wfMapRender();record('ARIA surface generation','ARIA generated a new abstract regional terrain map.');wfLog('Generated a new regional surface map.');return}
+ if(low==='add producers'||low==='add producer community'){wfEl('wfBioSeed').click();return}
+ if(low==='add decomposers'||low==='add decomposer community'){wfEl('wfBioFungi').click();return}
+ if(low==='run selection'||low==='run natural selection'){document.querySelector('[data-wftab="genetics"]').click();wfEl('wfGeneSelection').click();return}
+ if(low==='run health assessment'){wfEl('wfHealthRun').click();return}
+ if(low==='list planets'||low==='solar system report'){wfLog((wf.bodies||[]).map(b=>b.name+': '+Math.round(b.temp||0)+' °C, '+Number(b.water||0).toFixed(1)+'% water, habitability '+Math.round((b.habitability||0)*100)+'%').join('\n')||'No additional planets recorded.');return}
+ if(low==='help'||low==='commands'){wfLog('Commands: report · advance [years] · add water [amount] · add co2 [amount] · create species [name] · add producers · add decomposers · randomize surface · earth report · biosphere report · health report · run selection · list planets · save · load · family tree · experiment info');return}
+ if(low==='report'||low==='status'||low.includes('planet report')){
+  wfSimRender();wfLog(world.name+' · '+Math.round(world.temp)+' °C · '+world.water.toFixed(1)+'% water · '+world.atmos.toFixed(2)+' atm · '+world.species.length+' lineages · habitability '+Math.round(hab()*100)+'%\nCarbon index '+wf.sim.carbon.toFixed(1)+' · oxygen '+wf.sim.oxygen.toFixed(2)+' · ecosystem stability '+Math.round(wf.sim.ecosystemStability)+'/100 · '+wf.bodies.length+' additional worlds.');return;
+ }
+ return wfCommandV52(raw);
+};
+
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
