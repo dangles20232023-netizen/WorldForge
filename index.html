@@ -494,7 +494,7 @@ wfEl('wfGeneSplit').onclick=()=>{
  const parent=world.species.find(x=>x.id===wfEl('wfGeneSpecies').value);if(!parent)return;
  const genes=JSON.parse(JSON.stringify(parent.genes||{}));
  Object.keys(genes).forEach(k=>genes[k]=clamp(genes[k]+rand(-.12,.12),.05,1.8));
- const result=wfIntroduce(parent.name+' descendant',parent.body,parent.diet,parent.role,parent.habitat||'generalist',genes,parent);
+ const result=wfIntroduce(parent.name+' descendant',parent.body,parent.diet,parent.role,parent.habitat||'generalist',genes,parent.id);
  if(result&&result.s){result.s.parentId=parent.id;result.s.pop=Math.max(5,Math.floor((parent.pop||20)*.25));parent.pop=Math.max(1,Math.floor((parent.pop||20)*.75));}
  record('Lineage branching','A descendant lineage diverged from '+parent.name+' with inherited variation.');
  update();wfGeneRender();wfLog('Created a descendant lineage from '+parent.name+'.');
