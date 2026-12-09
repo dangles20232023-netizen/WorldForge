@@ -72,7 +72,50 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 </aside></main>
 <footer class="bottom"><div class="year">WORLD AGE<br><b id="yearBottom">0 MYR</b></div><button class="primary" id="play">▶ RUN</button><button id="step1">+ 1 MYR</button><button id="step10">+ 10 MYR</button><button id="step100">+ 100 MYR</button><button id="step1000">+ 1 BYR</button><div class="bar"><i id="progress"></i></div><div class="spacer"></div><button id="new">NEW PLANET</button></footer></div>
 <div class="overlay" id="welcome"><div class="modal"><div class="tag">STAR SYSTEM GENERATOR · BUILD 0.2</div><h2>FORM A NEW PLANET</h2><p>Start with a young world. Its crust cools, tectonic plates move, oceans form, and atmospheric chemistry changes. If conditions permit, life can emerge, diversify and transform the planet.</p><div class="modalgrid"><div class="field"><label>World name</label><input id="startName" value="JEXUDE"></div><div class="field"><label>Archetype</label><select id="startType"><option value="rocky">Rocky terrestrial</option><option value="ocean">Ocean world</option><option value="ice">Ice world</option><option value="desert">Arid terrestrial</option></select></div></div><button class="primary" id="begin" style="width:100%;margin-top:10px">CREATE WORLD</button></div></div>
-<script>
+<button id="wfToggle" type="button">WORLDFORGE V4 · ARIA</button>
+<section id="wfDock" aria-label="WorldForge V4 control centre" style="display:none">
+<header><b>WORLDFORGE V4 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
+<nav class="wfTabs">
+<button data-wftab="aria" class="wfActive">ARIA</button><button data-wftab="species">SPECIES LAB</button><button data-wftab="experiments">TIMELINES</button><button data-wftab="planet">PLANET</button><button data-wftab="records">DATABASE</button>
+</nav>
+<div class="wfPage wfShow" id="wfPage-aria">
+<div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
+<label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
+<button id="wfSend" class="primary">SEND TO ARIA</button><button id="wfHelp">COMMAND HELP</button>
+<div class="wfCard wfLog" id="wfAriaLog">ARIA: WorldForge V4 systems online. I can run local simulator commands; I am not an external AI service.</div>
+</div>
+<div class="wfPage" id="wfPage-species">
+<b>SPECIES DESIGNER</b><p class="wfMuted">Design a lineage and introduce it into the current simulation. It can continue evolving.</p>
+<label>Name</label><input id="wfSpeciesName" value="Glassback crawler" maxlength="40">
+<div class="wfRow"><div><label>Body plan</label><select id="wfBody"><option>segmented crawler</option><option>soft-bodied swimmer</option><option>armoured oval</option><option>bilateral hunter</option><option>burrowing worm-form</option><option>gliding membrane body</option><option>branching colony</option><option>radial filter-feeder</option><option>shell-backed grazer</option><option>six-limbed walker</option></select></div><div><label>Diet</label><select id="wfDiet"><option>microbes</option><option>photosynthetic energy</option><option>plants and algae</option><option>small animals</option><option>detritus</option><option>mixed omnivore</option><option>chemical energy</option></select></div></div>
+<div class="wfRow"><div><label>Ecological role</label><select id="wfRole"><option>producer</option><option>grazer</option><option>predator</option><option>omnivore</option><option>decomposer</option><option>filter feeder</option><option>scavenger</option></select></div><div><label>Habitat</label><select id="wfHabitat"><option>coastal</option><option>ocean</option><option>land</option><option>underground</option><option>freshwater</option><option>polar</option><option>desert</option><option>generalist</option></select></div></div>
+<div class="wfRow"><div><label>Body size</label><input id="wfSize" type="range" min=".1" max="2" step=".1" value=".8"></div><div><label>Speed</label><input id="wfSpeed" type="range" min=".1" max="1.5" step=".1" value=".7"></div></div>
+<div class="wfRow"><div><label>Defence</label><input id="wfDefence" type="range" min=".1" max="1.5" step=".1" value=".7"></div><div><label>Reproduction</label><input id="wfRepro" type="range" min=".1" max="1.5" step=".1" value=".7"></div></div>
+<button id="wfIntroduce" class="primary">CHECK & INTRODUCE SPECIES</button><div id="wfViability" class="wfCard wfMuted">Viability report will appear here.</div>
+</div>
+<div class="wfPage" id="wfPage-experiments">
+<b>PARALLEL TIMELINES & EXPERIMENTS</b><p class="wfMuted">Create snapshots before changing conditions. Restore a snapshot or compare it with the current timeline.</p>
+<input id="wfExperimentName" placeholder="Experiment name" value="Climate experiment">
+<button id="wfSnapshot" class="primary">SAVE TIMELINE SNAPSHOT</button><div id="wfExperiments"></div>
+</div>
+<div class="wfPage" id="wfPage-planet">
+<b>PLANETARY SYSTEM CONTROLS</b>
+<div class="wfCard">Current world: <b id="wfPlanetName">—</b><div class="wfMuted" id="wfPlanetSummary"></div></div>
+<label>Add surface water</label><input id="wfWater" type="range" min="0" max="30" value="5"><button id="wfAddWater">APPLY WATER</button>
+<label>Atmospheric CO₂ adjustment</label><input id="wfCO2" type="range" min="-20" max="20" value="2"><button id="wfAddCO2">APPLY CO₂ CHANGE</button>
+<label>Internal heat adjustment</label><input id="wfHeat" type="range" min="-30" max="30" value="5"><button id="wfAddHeat">APPLY GEOLOGICAL CHANGE</button>
+<p class="wfMuted">These are simplified sandbox controls, not a validated planetary climate model.</p>
+</div>
+<div class="wfPage" id="wfPage-records">
+<b>WORLD DATABASE & HISTORY</b>
+<div class="wfRow"><button id="wfSave">SAVE WORLD</button><button id="wfLoad">LOAD WORLD</button></div>
+<div class="wfRow"><button id="wfExport">EXPORT JSON</button><button id="wfImport">IMPORT JSON</button></div>
+<input id="wfImportFile" type="file" accept="application/json" style="display:none">
+<div class="wfCard"><b>Species & lineage registry</b><div id="wfRegistry" class="wfLog"></div></div>
+<div class="wfCard"><b>Fossil & event archive</b><div id="wfFossils" class="wfLog"></div></div>
+<div class="wfCard"><b>System notes</b><div class="wfMuted">Local browser saves are stored on this device. Cloud accounts and cross-device sync require a later Supabase connection.</div></div>
+</div>
+</section><script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
 let W=0,H=0,world={},year=0,running=false,last=0,events=[],pulse=0,run=1,seed=1;
@@ -191,54 +234,7 @@ $('new').onclick=()=>$('welcome').classList.remove('hidden');
 $('begin').onclick=()=>{$('welcome').classList.add('hidden');create($('startName').value||'JEXUDE',$('startType').value)};
 $('size').oninput=()=> $('sizeVal').textContent=(+$('size').value).toFixed(2)+' R⊕';$('orbit').oninput=()=> $('orbitVal').textContent=(+$('orbit').value).toFixed(2)+' AU';
 $('waterImpact').oninput=()=> $('waterVal').textContent=$('waterImpact').value+' impact units';$('rockImpact').oninput=()=> $('rockVal').textContent=$('rockImpact').value+' impact units';
-resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
-})();
-</script>
-<button id="wfToggle" type="button">WORLDFORGE V4 · ARIA</button>
-<section id="wfDock" aria-label="WorldForge V4 control centre" style="display:none">
-<header><b>WORLDFORGE V4 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
-<nav class="wfTabs">
-<button data-wftab="aria" class="wfActive">ARIA</button><button data-wftab="species">SPECIES LAB</button><button data-wftab="experiments">TIMELINES</button><button data-wftab="planet">PLANET</button><button data-wftab="records">DATABASE</button>
-</nav>
-<div class="wfPage wfShow" id="wfPage-aria">
-<div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
-<label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
-<button id="wfSend" class="primary">SEND TO ARIA</button><button id="wfHelp">COMMAND HELP</button>
-<div class="wfCard wfLog" id="wfAriaLog">ARIA: WorldForge V4 systems online. I can run local simulator commands; I am not an external AI service.</div>
-</div>
-<div class="wfPage" id="wfPage-species">
-<b>SPECIES DESIGNER</b><p class="wfMuted">Design a lineage and introduce it into the current simulation. It can continue evolving.</p>
-<label>Name</label><input id="wfSpeciesName" value="Glassback crawler" maxlength="40">
-<div class="wfRow"><div><label>Body plan</label><select id="wfBody"><option>segmented crawler</option><option>soft-bodied swimmer</option><option>armoured oval</option><option>bilateral hunter</option><option>burrowing worm-form</option><option>gliding membrane body</option><option>branching colony</option><option>radial filter-feeder</option><option>shell-backed grazer</option><option>six-limbed walker</option></select></div><div><label>Diet</label><select id="wfDiet"><option>microbes</option><option>photosynthetic energy</option><option>plants and algae</option><option>small animals</option><option>detritus</option><option>mixed omnivore</option><option>chemical energy</option></select></div></div>
-<div class="wfRow"><div><label>Ecological role</label><select id="wfRole"><option>producer</option><option>grazer</option><option>predator</option><option>omnivore</option><option>decomposer</option><option>filter feeder</option><option>scavenger</option></select></div><div><label>Habitat</label><select id="wfHabitat"><option>coastal</option><option>ocean</option><option>land</option><option>underground</option><option>freshwater</option><option>polar</option><option>desert</option><option>generalist</option></select></div></div>
-<div class="wfRow"><div><label>Body size</label><input id="wfSize" type="range" min=".1" max="2" step=".1" value=".8"></div><div><label>Speed</label><input id="wfSpeed" type="range" min=".1" max="1.5" step=".1" value=".7"></div></div>
-<div class="wfRow"><div><label>Defence</label><input id="wfDefence" type="range" min=".1" max="1.5" step=".1" value=".7"></div><div><label>Reproduction</label><input id="wfRepro" type="range" min=".1" max="1.5" step=".1" value=".7"></div></div>
-<button id="wfIntroduce" class="primary">CHECK & INTRODUCE SPECIES</button><div id="wfViability" class="wfCard wfMuted">Viability report will appear here.</div>
-</div>
-<div class="wfPage" id="wfPage-experiments">
-<b>PARALLEL TIMELINES & EXPERIMENTS</b><p class="wfMuted">Create snapshots before changing conditions. Restore a snapshot or compare it with the current timeline.</p>
-<input id="wfExperimentName" placeholder="Experiment name" value="Climate experiment">
-<button id="wfSnapshot" class="primary">SAVE TIMELINE SNAPSHOT</button><div id="wfExperiments"></div>
-</div>
-<div class="wfPage" id="wfPage-planet">
-<b>PLANETARY SYSTEM CONTROLS</b>
-<div class="wfCard">Current world: <b id="wfPlanetName">—</b><div class="wfMuted" id="wfPlanetSummary"></div></div>
-<label>Add surface water</label><input id="wfWater" type="range" min="0" max="30" value="5"><button id="wfAddWater">APPLY WATER</button>
-<label>Atmospheric CO₂ adjustment</label><input id="wfCO2" type="range" min="-20" max="20" value="2"><button id="wfAddCO2">APPLY CO₂ CHANGE</button>
-<label>Internal heat adjustment</label><input id="wfHeat" type="range" min="-30" max="30" value="5"><button id="wfAddHeat">APPLY GEOLOGICAL CHANGE</button>
-<p class="wfMuted">These are simplified sandbox controls, not a validated planetary climate model.</p>
-</div>
-<div class="wfPage" id="wfPage-records">
-<b>WORLD DATABASE & HISTORY</b>
-<div class="wfRow"><button id="wfSave">SAVE WORLD</button><button id="wfLoad">LOAD WORLD</button></div>
-<div class="wfRow"><button id="wfExport">EXPORT JSON</button><button id="wfImport">IMPORT JSON</button></div>
-<input id="wfImportFile" type="file" accept="application/json" style="display:none">
-<div class="wfCard"><b>Species & lineage registry</b><div id="wfRegistry" class="wfLog"></div></div>
-<div class="wfCard"><b>Fossil & event archive</b><div id="wfFossils" class="wfLog"></div></div>
-<div class="wfCard"><b>System notes</b><div class="wfMuted">Local browser saves are stored on this device. Cloud accounts and cross-device sync require a later Supabase connection.</div></div>
-</div>
-</section>
-<script>
+
 /* WorldForge V4: local scientific tools, designer, timelines and ARIA command layer */
 const wf={version:4,experiments:[],fossils:[],registry:[],ariaLog:[],lastSaved:null};
 const wfEl=id=>document.getElementById(id);
@@ -297,4 +293,8 @@ create=function(name,type){wfOriginalCreate(name,type);wf.fossils=[];wf.registry
 const wfOriginalUpdate=update;
 update=function(){wfOriginalUpdate();if(wfEl('wfDock'))wfRender()};
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
-</script></body></html>
+
+resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
