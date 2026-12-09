@@ -77,7 +77,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <header><b>WORLDFORGE V4 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
 <nav class="wfTabs">
 <button data-wftab="aria" class="wfActive">ARIA</button><button data-wftab="species">SPECIES LAB</button><button data-wftab="experiments">TIMELINES</button><button data-wftab="planet">PLANET</button><button data-wftab="records">DATABASE</button>
-<button data-wftab="climate">CLIMATE</button><button data-wftab="ecosystem">ECOSYSTEM</button><button data-wftab="solar">SOLAR SYSTEM</button><button data-wftab="civilization">CIVILIZATION</button></nav>
+<button data-wftab="climate">CLIMATE</button><button data-wftab="ecosystem">ECOSYSTEM</button><button data-wftab="solar">SOLAR SYSTEM</button><button data-wftab="civilization">CIVILIZATION</button><button data-wftab="research">RESEARCH</button><button data-wftab="analytics">ANALYTICS</button></nav>
 <div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
@@ -152,6 +152,25 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <button id="wfCivSeed">RUN LONG-TERM CULTURAL EXPERIMENT</button>
 <div id="wfCivLog" class="wfCard wfLog">No civilization recorded.</div>
 <p class="wfMuted">Civilization outcomes are abstract worldbuilding events, not detailed human-history simulations.</p>
+</div>
+
+<div class="wfPage" id="wfPage-research">
+<b>SCIENTIFIC JOURNAL & DISCOVERIES</b>
+<div class="wfCard"><b>New research note</b>
+<label>Title</label><input id="wfNoteTitle" maxlength="80" value="Observation">
+<label>Classification</label><select id="wfNoteType"><option>Observed</option><option>Hypothesis</option><option>Prediction</option><option>Experiment result</option><option>Unverified record</option></select>
+<textarea id="wfNoteText" placeholder="Record an observation, question or interpretation..."></textarea>
+<button id="wfAddNote" class="primary">ADD TO JOURNAL</button></div>
+<div class="wfCard"><b>Research journal</b><div id="wfJournal" class="wfLog"></div></div>
+<div class="wfCard"><b>Evolutionary family tree</b><select id="wfTreeSpecies"></select><div id="wfTree" class="wfLog"></div></div>
+</div>
+<div class="wfPage" id="wfPage-analytics">
+<b>PLANETARY & BIOSPHERE ANALYTICS</b>
+<div class="wfCard"><b>Current planetary indicators</b><div id="wfAnalyticsSummary" class="wfLog"></div></div>
+<div class="wfCard"><b>Population distribution (relative)</b><div id="wfPopulationChart"></div></div>
+<div class="wfCard"><b>Recorded event history</b><div id="wfEventArchive" class="wfLog"></div></div>
+<button id="wfCheckpoint">CREATE RECOVERY CHECKPOINT</button><button id="wfUndoCheckpoint">RESTORE LAST CHECKPOINT</button>
+<div id="wfCheckpointStatus" class="wfMuted">No recovery checkpoint created.</div>
 </div>
 </section><script>
 (()=>{
@@ -395,6 +414,38 @@ wfEl('wfCivCheck').onclick=()=>{const r=wfCivAssess();wfEl('wfCivLog').textConte
 wfEl('wfCivSeed').onclick=()=>{const r=wfCivAssess();if(!r.candidate){wfEl('wfCivLog').textContent='No candidate lineage. The experiment cannot begin yet.';return}const civ={name:r.candidate.name+' culture',lineage:r.candidate.id,origin:year,stage:'experimental cultural pathway',technology:1};wf.civilizations.push(civ);record('Cultural experiment started',civ.name+' begins a speculative tool-use pathway.');wfEl('wfCivLog').textContent='Experiment created: '+civ.name+'\nStarting stage: '+civ.stage;};
 const wfRenderBase=wfRender;
 wfRender=function(){wfRenderBase();if(wfEl('wfEcoSpecies'))wfRefreshSpecies();if(wfEl('wfClimateState'))wfClimateRender();if(wfEl('wfBodies'))wfEl('wfBodies').textContent=wf.bodies.map(x=>x.name+' · '+x.type+' · '+x.orbit+' AU · moons '+x.moons+(x.rings?' · rings':'' )).join('\n');if(wfEl('wfCivLog')&&wf.civilizations.length)wfEl('wfCivLog').textContent=wf.civilizations.map(c=>c.name+' · '+c.stage+' · origin '+c.origin+' MYR').join('\n');};
+
+
+/* V4.2: scientific notebook, lineage explorer, analytics and recovery checkpoint */
+wf.journal=wf.journal||[];
+wf.checkpoint=null;
+function wfFamilyTree(id){
+ const all=world.species||[],selected=all.find(x=>x.id===id);
+ if(!selected)return 'Select a lineage to inspect its ancestry.';
+ let chain=[],cur=selected,seen=new Set();
+ while(cur&&!seen.has(cur.id)){seen.add(cur.id);chain.push(cur.name);cur=all.find(x=>x.id===cur.parentId)}
+ let children=all.filter(x=>x.parentId===id).map(x=>x.name);
+ return 'ANCESTRY\n'+chain.join('\n  ↑\n')+'\n\nRECORDED DESCENDANTS\n'+(children.join('\n')||'No currently recorded descendants.')+'\n\nNote: only lineages represented in this simulation are shown.';
+}
+function wfResearchRender(){
+ wfEl('wfJournal').textContent=wf.journal.map((n,i)=>(i+1)+'. ['+n.type+'] '+n.title+' · '+n.year+' MYR\n'+n.text).join('\n\n')||'No research notes recorded.';
+ const sel=wfEl('wfTreeSpecies'),list=world.species||[],old=sel.value;
+ sel.innerHTML=list.map(x=>'<option value="'+x.id+'">'+x.name.replace(/[&<>"]/g,'')+'</option>').join('');
+ if(list.some(x=>x.id===old))sel.value=old;
+ wfEl('wfTree').textContent=wfFamilyTree(sel.value);
+}
+function wfAnalyticsRender(){
+ const species=world.species||[],total=species.reduce((n,x)=>n+(x.pop||0),0);
+ wfEl('wfAnalyticsSummary').textContent='Planet age: '+year.toLocaleString()+' MYR\nSurface temperature: '+Math.round(world.temp)+' °C\nAtmospheric pressure: '+(world.atmos||0).toFixed(2)+' atm\nWater inventory: '+(world.water||0).toFixed(1)+'%\nCO₂ index: '+(world.co2||0).toFixed(1)+'\nHabitability index: '+Math.round(hab()*100)+'%\nKnown lineages: '+species.length+'\nTotal represented population: '+total.toLocaleString()+'\nRecorded extinctions: '+(world.extinct||0);
+ wfEl('wfPopulationChart').innerHTML=species.length?species.map(sp=>{let pct=total?sp.pop/total*100:0;return '<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+sp.name.replace(/[&<>"]/g,'')+'</span><span>'+pct.toFixed(1)+'%</span></div><div style="height:7px;background:#07101c;border:1px solid #344258"><div style="height:100%;width:'+pct+'%;background:#78b8c5"></div></div></div>'}).join(''):'No population data yet.';
+ wfEl('wfEventArchive').textContent=(events||[]).map(e=>e.t+' MYR · '+e.title+' — '+e.desc).join('\n')||'No events recorded.';
+}
+wfEl('wfAddNote').onclick=()=>{let title=wfEl('wfNoteTitle').value.trim(),body=wfEl('wfNoteText').value.trim();if(!title||!body){wfLog('A research note needs both a title and text.');return}wf.journal.unshift({title,type:wfEl('wfNoteType').value,text:body,year});wfEl('wfNoteText').value='';wfResearchRender();wfLog('Research note added to the local journal.')};
+wfEl('wfTreeSpecies').onchange=()=>wfEl('wfTree').textContent=wfFamilyTree(wfEl('wfTreeSpecies').value);
+wfEl('wfCheckpoint').onclick=()=>{wf.checkpoint=wfSnapshot();wfEl('wfCheckpointStatus').textContent='Checkpoint saved at '+year.toLocaleString()+' MYR.';wfLog('Recovery checkpoint created.')};
+wfEl('wfUndoCheckpoint').onclick=()=>{if(!wf.checkpoint){wfEl('wfCheckpointStatus').textContent='There is no checkpoint to restore.';return}if(!confirm('Restore the last checkpoint? All changes since then will be lost.'))return;let c=JSON.parse(JSON.stringify(wf.checkpoint));Object.assign(world,c.world);year=c.year;events=c.events;wf.climate=c.climate||wf.climate;wf.bodies=c.bodies||wf.bodies;wf.civilizations=c.civilizations||[];wf.fossils=c.fossils||[];wf.registry=c.registry||[];running=false;update();wfRender();wfLog('Restored the last recovery checkpoint.')};
+const wfRenderV41=wfRender;
+wfRender=function(){wfRenderV41();if(wfEl('wfJournal'))wfResearchRender();if(wfEl('wfAnalyticsSummary'))wfAnalyticsRender()};
 
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 
