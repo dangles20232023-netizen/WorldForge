@@ -8,6 +8,23 @@
 *{box-sizing:border-box}body{margin:0;background:#050811;color:var(--txt);font:12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.025em}button,input,select{font:inherit;color:inherit;background:#111d2d;border:1px solid var(--line);padding:8px}button{cursor:pointer;text-transform:uppercase;font-size:10px;letter-spacing:.08em}button:hover{border-color:var(--gold);color:var(--gold)}button.primary{background:#dca44f;color:#15100a;border-color:#f0c47e;font-weight:bold}#app{height:100vh;min-height:650px;display:grid;grid-template-rows:46px 1fr 62px}.top,.bottom{display:flex;align-items:center;gap:12px;padding:0 14px;background:#080d17;border-color:#263348}.top{border-bottom:1px solid}.bottom{border-top:1px solid}.brand{font-weight:bold;letter-spacing:.2em}.brand span{color:var(--gold)}.top small{color:var(--muted);flex:1;text-align:center;font-size:9px}.tag{border:1px solid #416071;color:var(--cyan);padding:5px 7px;font-size:9px}
 main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height:0}.side{padding:10px;overflow:auto;background:#080e19;border-right:1px solid #273448}.side.right{border:0;border-left:1px solid #273448}.section{border:1px solid var(--line);margin-bottom:10px;background:#0a111e}.head{background:#152236;padding:8px 10px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.15em;color:#d0d9e7}.body{padding:9px}.field{display:grid;gap:5px;margin:8px 0}.field label{font-size:9px;color:var(--muted);text-transform:uppercase}.field input,.field select{width:100%;background:#080f1b}.tiny{font-size:9px;color:var(--muted);line-height:1.5}.stat{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #202d40;font-size:10px}.stat b{color:var(--gold);font-weight:normal;text-align:right}.viewport{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at center,#121c30,#060a13 65%,#03050a)}canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:12px;left:12px;padding:9px 11px;background:#070c16e8;border:1px solid #59677d;min-width:140px}.hud.right{left:auto;right:12px;text-align:right}.hud strong{font-size:15px;letter-spacing:.12em}.hud small{display:block;color:var(--muted);font-size:9px;line-height:1.6;margin-top:4px}.event{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(650px,90%);padding:9px 12px;text-align:center;background:#080e19ed;border:1px solid #4a5b72;font-size:10px;line-height:1.5;color:#d2dbe7}.bottom .spacer{flex:1}.year{color:var(--muted);min-width:108px;font-size:9px}.year b{font-size:14px;color:var(--txt)}.bar{height:3px;background:#29384e;width:130px}.bar i{display:block;height:100%;background:var(--gold);width:0}.meter{height:4px;background:#1b2a3d;margin-top:4px}.meter i{display:block;height:100%;background:var(--cyan)}.record{padding:7px 0;border-bottom:1px solid #202d40}.record b{color:var(--gold);font-size:10px}.record .tiny{margin-top:4px}.pill{display:inline-block;border:1px solid #43556b;padding:3px 5px;font-size:8px;color:var(--cyan);margin:2px}.overlay{position:fixed;inset:0;background:#02040be8;display:grid;place-items:center;z-index:3}.modal{width:min(520px,92vw);padding:20px;border:1px solid #65758c;background:#0b1321;box-shadow:0 20px 90px #000}.modal h2{font-size:16px;letter-spacing:.16em}.modal p{color:var(--muted);font-size:11px;line-height:1.7}.modalgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.species{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #202d40}.species span:first-child{color:#dbe6f3}.species span:last-child{color:var(--green);font-size:9px}
 @media(max-width:900px){main{grid-template-columns:215px 1fr}.side.right{display:none}}@media(max-width:620px){#app{height:100dvh;grid-template-rows:42px 1fr auto}.top small{display:none}main{grid-template-columns:1fr}.side{display:none}.bottom{flex-wrap:wrap;padding:7px}.bar{display:none}.bottom button{padding:7px 6px}}
+
+/* WORLDFORGE V4 SYSTEMS */
+#wfDock{position:fixed;right:14px;top:58px;width:min(390px,calc(100vw - 28px));max-height:calc(100vh - 82px);overflow:auto;z-index:50;background:#0b1422;border:1px solid #53647b;box-shadow:0 12px 50px #000b;border-radius:10px;color:#e8eef7;font:12px ui-monospace,monospace}
+#wfDock header{position:sticky;top:0;background:#101d2d;padding:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #344258}
+#wfDock .wfTabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid #263348}
+#wfDock button{padding:6px 8px;border-radius:4px}
+#wfDock button.wfActive{border-color:#e8b45f;color:#e8b45f}
+#wfDock .wfPage{padding:10px;display:none}
+#wfDock .wfPage.wfShow{display:block}
+#wfDock input,#wfDock select,#wfDock textarea{width:100%;margin:4px 0 8px;padding:7px;background:#07101c;border:1px solid #344258;color:#e8eef7}
+#wfDock textarea{min-height:66px;resize:vertical}
+#wfDock .wfRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wfDock .wfCard{padding:8px;margin:7px 0;background:#111f30;border:1px solid #293b52;border-radius:6px}
+#wfDock .wfMuted{color:#91a0b4;font-size:10px}
+#wfDock .wfLog{max-height:180px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+#wfToggle{position:fixed;right:14px;bottom:78px;z-index:51;background:#dca44f;color:#17120a;border:0;border-radius:22px;padding:10px 14px;font-weight:bold}
+@media(max-width:700px){#wfDock{top:50px;right:6px;width:calc(100vw - 12px);max-height:calc(100vh - 110px)}}
 </style></head>
 <body><div id="app">
 <header class="top"><div class="brand">STAR <span>///</span> PLANETARY LAB</div><small>GEOLOGY · CLIMATE · BIOSPHERE · DEEP TIME</small><div class="tag">SIMULATION 02</div></header>
@@ -176,4 +193,108 @@ $('size').oninput=()=> $('sizeVal').textContent=(+$('size').value).toFixed(2)+' 
 $('waterImpact').oninput=()=> $('waterVal').textContent=$('waterImpact').value+' impact units';$('rockImpact').oninput=()=> $('rockVal').textContent=$('rockImpact').value+' impact units';
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
 })();
+</script>
+<button id="wfToggle" type="button">WORLDFORGE V4 · ARIA</button>
+<section id="wfDock" aria-label="WorldForge V4 control centre" style="display:none">
+<header><b>WORLDFORGE V4 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
+<nav class="wfTabs">
+<button data-wftab="aria" class="wfActive">ARIA</button><button data-wftab="species">SPECIES LAB</button><button data-wftab="experiments">TIMELINES</button><button data-wftab="planet">PLANET</button><button data-wftab="records">DATABASE</button>
+</nav>
+<div class="wfPage wfShow" id="wfPage-aria">
+<div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
+<label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
+<button id="wfSend" class="primary">SEND TO ARIA</button><button id="wfHelp">COMMAND HELP</button>
+<div class="wfCard wfLog" id="wfAriaLog">ARIA: WorldForge V4 systems online. I can run local simulator commands; I am not an external AI service.</div>
+</div>
+<div class="wfPage" id="wfPage-species">
+<b>SPECIES DESIGNER</b><p class="wfMuted">Design a lineage and introduce it into the current simulation. It can continue evolving.</p>
+<label>Name</label><input id="wfSpeciesName" value="Glassback crawler" maxlength="40">
+<div class="wfRow"><div><label>Body plan</label><select id="wfBody"><option>segmented crawler</option><option>soft-bodied swimmer</option><option>armoured oval</option><option>bilateral hunter</option><option>burrowing worm-form</option><option>gliding membrane body</option><option>branching colony</option><option>radial filter-feeder</option><option>shell-backed grazer</option><option>six-limbed walker</option></select></div><div><label>Diet</label><select id="wfDiet"><option>microbes</option><option>photosynthetic energy</option><option>plants and algae</option><option>small animals</option><option>detritus</option><option>mixed omnivore</option><option>chemical energy</option></select></div></div>
+<div class="wfRow"><div><label>Ecological role</label><select id="wfRole"><option>producer</option><option>grazer</option><option>predator</option><option>omnivore</option><option>decomposer</option><option>filter feeder</option><option>scavenger</option></select></div><div><label>Habitat</label><select id="wfHabitat"><option>coastal</option><option>ocean</option><option>land</option><option>underground</option><option>freshwater</option><option>polar</option><option>desert</option><option>generalist</option></select></div></div>
+<div class="wfRow"><div><label>Body size</label><input id="wfSize" type="range" min=".1" max="2" step=".1" value=".8"></div><div><label>Speed</label><input id="wfSpeed" type="range" min=".1" max="1.5" step=".1" value=".7"></div></div>
+<div class="wfRow"><div><label>Defence</label><input id="wfDefence" type="range" min=".1" max="1.5" step=".1" value=".7"></div><div><label>Reproduction</label><input id="wfRepro" type="range" min=".1" max="1.5" step=".1" value=".7"></div></div>
+<button id="wfIntroduce" class="primary">CHECK & INTRODUCE SPECIES</button><div id="wfViability" class="wfCard wfMuted">Viability report will appear here.</div>
+</div>
+<div class="wfPage" id="wfPage-experiments">
+<b>PARALLEL TIMELINES & EXPERIMENTS</b><p class="wfMuted">Create snapshots before changing conditions. Restore a snapshot or compare it with the current timeline.</p>
+<input id="wfExperimentName" placeholder="Experiment name" value="Climate experiment">
+<button id="wfSnapshot" class="primary">SAVE TIMELINE SNAPSHOT</button><div id="wfExperiments"></div>
+</div>
+<div class="wfPage" id="wfPage-planet">
+<b>PLANETARY SYSTEM CONTROLS</b>
+<div class="wfCard">Current world: <b id="wfPlanetName">—</b><div class="wfMuted" id="wfPlanetSummary"></div></div>
+<label>Add surface water</label><input id="wfWater" type="range" min="0" max="30" value="5"><button id="wfAddWater">APPLY WATER</button>
+<label>Atmospheric CO₂ adjustment</label><input id="wfCO2" type="range" min="-20" max="20" value="2"><button id="wfAddCO2">APPLY CO₂ CHANGE</button>
+<label>Internal heat adjustment</label><input id="wfHeat" type="range" min="-30" max="30" value="5"><button id="wfAddHeat">APPLY GEOLOGICAL CHANGE</button>
+<p class="wfMuted">These are simplified sandbox controls, not a validated planetary climate model.</p>
+</div>
+<div class="wfPage" id="wfPage-records">
+<b>WORLD DATABASE & HISTORY</b>
+<div class="wfRow"><button id="wfSave">SAVE WORLD</button><button id="wfLoad">LOAD WORLD</button></div>
+<div class="wfRow"><button id="wfExport">EXPORT JSON</button><button id="wfImport">IMPORT JSON</button></div>
+<input id="wfImportFile" type="file" accept="application/json" style="display:none">
+<div class="wfCard"><b>Species & lineage registry</b><div id="wfRegistry" class="wfLog"></div></div>
+<div class="wfCard"><b>Fossil & event archive</b><div id="wfFossils" class="wfLog"></div></div>
+<div class="wfCard"><b>System notes</b><div class="wfMuted">Local browser saves are stored on this device. Cloud accounts and cross-device sync require a later Supabase connection.</div></div>
+</div>
+</section>
+<script>
+/* WorldForge V4: local scientific tools, designer, timelines and ARIA command layer */
+const wf={version:4,experiments:[],fossils:[],registry:[],ariaLog:[],lastSaved:null};
+const wfEl=id=>document.getElementById(id);
+function wfLog(message){wf.ariaLog.unshift('ARIA: '+message);wf.ariaLog=wf.ariaLog.slice(0,35);wfEl('wfAriaLog').textContent=wf.ariaLog.join('\n');wfEl('wfAriaStatus').textContent=message;}
+function wfSnapshot(){return JSON.parse(JSON.stringify({world,year,events,species:world.species||[]}));}
+function wfRender(){
+ wfEl('wfPlanetName').textContent=world.name||'Unnamed';
+ wfEl('wfPlanetSummary').textContent='Age '+year.toLocaleString()+' MYR · '+Math.round(world.temp||0)+' °C · '+(world.water||0).toFixed(1)+'% water · '+(world.species||[]).length+' known lineages';
+ wfEl('wfRegistry').textContent=(world.species||[]).map(s=>s.name+' | '+s.body+' | '+s.role+' | population '+Number(s.pop||0).toLocaleString()+' | parent '+(s.parentId||'none')).join('\n')||'No recorded species.';
+ wfEl('wfFossils').textContent=wf.fossils.map(x=>x.name+' · '+x.age+' MYR · '+x.note).join('\n')||'No fossil discoveries recorded yet.';
+ wfEl('wfExperiments').innerHTML=wf.experiments.map((x,i)=>'<div class="wfCard"><b>'+String(i+1)+'. '+x.name.replace(/[&<>"]/g,'')+'</b><div class="wfMuted">'+x.year+' MYR · '+x.speciesCount+' lineages · '+x.temp+' °C · '+x.water+'% water</div><button data-wfrestore="'+i+'">RESTORE</button> <button data-wfcompare="'+i+'">COMPARE</button></div>').join('')||'<p class="wfMuted">No snapshots yet.</p>';
+ wfEl('wfExperiments').querySelectorAll('[data-wfrestore]').forEach(b=>b.onclick=()=>{let x=wf.experiments[+b.dataset.wfrestore];if(confirm('Restore this snapshot? Current unsaved timeline changes will be replaced.')){Object.assign(world,JSON.parse(JSON.stringify(x.state.world)));year=x.state.year;events=JSON.parse(JSON.stringify(x.state.events));record('Timeline restored','Restored experiment snapshot: '+x.name);update();wfRender();wfLog('Restored timeline '+x.name+'.')}});
+ wfEl('wfExperiments').querySelectorAll('[data-wfcompare]').forEach(b=>b.onclick=()=>{let x=wf.experiments[+b.dataset.wfcompare];wfLog('Comparison — '+x.name+': snapshot at '+x.year+' MYR, '+x.speciesCount+' lineages, '+x.temp+' °C, '+x.water+'% water. Current: '+year+' MYR, '+world.species.length+' lineages, '+Math.round(world.temp)+' °C, '+world.water.toFixed(1)+'% water.')});
+}
+function wfIntroduce(name,body,diet,role,habitat,genes,parent){
+ const viability=hab()>.08 && (world.water>1 || habitat==='desert'||habitat==='underground') && world.temp<180;
+ const s={id:'wf'+Math.random().toString(36).slice(2,10),name,kind:'designed lineage',diet,role,body,habitat,age:0,pop:Math.floor(rand(35,90)),trait:'creator-designed lineage',genes,fitness:0,adaptations:0,mutation:0,parentId:parent||null,designed:true,intelligence:rand(.05,.3),agents:Array.from({length:18},()=>({x:rand(-.85,.85),y:rand(-.7,.7),heading:rand(0,Math.PI*2),energy:rand(.4,1),memory:0,experience:0}))};
+ if(!world.species)world.species=[];
+ world.species.push(s);wf.registry.push({id:s.id,name:s.name,parentId:s.parentId,created:year});
+ record('Designed species introduced',name+' enters the biosphere as a '+habitat+' '+role+'.');
+ update();wfRender();return {s,viability};
+}
+function wfSaveLocal(){const data={version:4,world,year,events,wf:{experiments:wf.experiments,fossils:wf.fossils,registry:wf.registry}};localStorage.setItem('worldforge-v4-save',JSON.stringify(data));wf.lastSaved=new Date().toISOString();wfLog('World saved in this browser.');}
+function wfLoadLocal(){let raw=localStorage.getItem('worldforge-v4-save');if(!raw){wfLog('No WorldForge save was found in this browser.');return}let d=JSON.parse(raw);Object.assign(world,d.world);year=d.year||0;events=d.events||[];if(d.wf){wf.experiments=d.wf.experiments||[];wf.fossils=d.wf.fossils||[];wf.registry=d.wf.registry||[]}running=false;update();wfRender();wfLog('Local world save loaded.');}
+function wfExport(){const data={version:4,world,year,events,wf:{experiments:wf.experiments,fossils:wf.fossils,registry:wf.registry}};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(world.name||'worldforge').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';a.click();URL.revokeObjectURL(a.href);wfLog('JSON export prepared.');}
+function wfImport(data){if(!data||!data.world||!Array.isArray(data.world.species))throw new Error('This file does not look like a WorldForge world save.');Object.assign(world,data.world);year=Number(data.year)||0;events=data.events||[];wf.experiments=data.wf?.experiments||[];wf.fossils=data.wf?.fossils||[];wf.registry=data.wf?.registry||[];running=false;update();wfRender();wfLog('World imported successfully.');}
+function wfCommand(raw){
+ const cmd=raw.trim(),low=cmd.toLowerCase();if(!cmd)return;
+ if(low==='help'||low==='commands'){wfLog('Commands: report · advance [years] · add water [amount] · add co2 [amount] · create species [name] · save · load · family tree · experiment info');return}
+ if(low==='report'||low==='status'||low.includes('planet report')){wfLog(world.name+' is '+Math.round(world.temp)+' °C with '+world.water.toFixed(1)+'% surface water, '+world.atmos.toFixed(2)+' atm, '+world.species.length+' lineages and '+world.extinct+' cumulative extinct population. Habitability index: '+Math.round(hab()*100)+'%.');return}
+ let m=low.match(/^advance\s+(\d+)/);if(m){advance(clamp(+m[1],1,100000));wfRender();wfLog('Advanced the simulation by '+m[1]+' model years.');return}
+ m=low.match(/^add water\s+([\d.]+)/);if(m){world.water=clamp(world.water+(+m[1]),0,100);record('ARIA intervention','Added '+m[1]+' surface water units.');update();wfRender();wfLog('Added '+m[1]+' water units.');return}
+ m=low.match(/^add co2\s+(-?[\d.]+)/);if(m){world.co2=clamp(world.co2+(+m[1]),0,100);record('ARIA intervention','Changed atmospheric CO2 by '+m[1]+'.');update();wfRender();wfLog('Adjusted CO2.');return}
+ m=cmd.match(/^create species\s+(.+)/i);if(m){let r=wfIntroduce(m[1].slice(0,40),'soft-bodied swimmer','mixed omnivore','omnivore','generalist',{size:.7,speed:.7,metabolism:.7,defence:.5,reproduction:.7,tolerance:.7},null);wfLog('Created '+r.s.name+'.');return}
+ if(low==='save'){wfSaveLocal();return}if(low==='load'){wfLoadLocal();return}
+ if(low.includes('family tree')){wfLog((world.species||[]).map(s=>s.name+' ← '+(s.parentId||'root lineage')).join('\n')||'No lineages yet.');return}
+ if(low.includes('experiment info')){wfLog(wf.experiments.length+' saved snapshots. Use the Timelines tab to compare or restore them.');return}
+ wfLog('I do not recognise that command yet. Type help to see supported commands.');
+}
+wfEl('wfToggle').onclick=()=>{wfEl('wfDock').style.display=wfEl('wfDock').style.display==='none'?'block':'none';wfRender()};
+wfEl('wfClose').onclick=()=>wfEl('wfDock').style.display='none';
+document.querySelectorAll('[data-wftab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-wftab]').forEach(x=>x.classList.toggle('wfActive',x===b));document.querySelectorAll('.wfPage').forEach(x=>x.classList.toggle('wfShow',x.id==='wfPage-'+b.dataset.wftab));wfRender()});
+wfEl('wfSend').onclick=()=>{let c=wfEl('wfCommand').value;wfEl('wfCommand').value='';wfCommand(c)};
+wfEl('wfCommand').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();wfEl('wfSend').click()}});
+wfEl('wfHelp').onclick=()=>wfCommand('help');
+wfEl('wfIntroduce').onclick=()=>{let genes={size:+wfEl('wfSize').value,speed:+wfEl('wfSpeed').value,metabolism:.7,defence:+wfEl('wfDefence').value,reproduction:+wfEl('wfRepro').value,tolerance:.7};let habitat=wfEl('wfHabitat').value;let v=hab()>.08&&world.temp<180&&(world.water>1||['desert','underground'].includes(habitat));wfEl('wfViability').textContent=(v?'Conditions appear broadly suitable':'Warning: current conditions may be harsh')+'. This is a rough heuristic, not a biological prediction. The species can still be introduced for experimentation.';let r=wfIntroduce(wfEl('wfSpeciesName').value||'Unnamed species',wfEl('wfBody').value,wfEl('wfDiet').value,wfEl('wfRole').value,habitat,genes,null);wfLog('Introduced designed lineage '+r.s.name+'.')};
+wfEl('wfSnapshot').onclick=()=>{let name=wfEl('wfExperimentName').value||'Unnamed experiment';let state=wfSnapshot();wf.experiments.push({name,year,speciesCount:world.species.length,temp:Math.round(world.temp),water:+world.water.toFixed(1),state});wfRender();wfLog('Saved snapshot '+name+'. The main timeline remains unchanged.')};
+wfEl('wfAddWater').onclick=()=>{let n=+wfEl('wfWater').value;world.water=clamp(world.water+n,0,100);record('Water intervention','Added '+n+' surface water units.');update();wfRender();wfLog('Added '+n+' water units.')};
+wfEl('wfAddCO2').onclick=()=>{let n=+wfEl('wfCO2').value;world.co2=clamp(world.co2+n,0,100);record('Atmospheric intervention','CO2 adjusted by '+n+'.');update();wfRender();wfLog('Adjusted atmospheric CO2.')};
+wfEl('wfAddHeat').onclick=()=>{let n=+wfEl('wfHeat').value;world.heat=clamp(world.heat+n/100,0,1);world.impactHeat+=n/1000;record('Geological intervention','Internal heat adjusted by '+n+' units.');update();wfRender();wfLog('Adjusted internal heat.')};
+wfEl('wfSave').onclick=wfSaveLocal;wfEl('wfLoad').onclick=()=>{try{wfLoadLocal()}catch(e){wfLog('Could not load save: '+e.message)}};
+wfEl('wfExport').onclick=wfExport;wfEl('wfImport').onclick=()=>wfEl('wfImportFile').click();
+wfEl('wfImportFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{wfImport(JSON.parse(await file.text()))}catch(err){wfLog('Import failed: '+err.message)}e.target.value=''};
+const wfOriginalCreate=create;
+create=function(name,type){wfOriginalCreate(name,type);wf.fossils=[];wf.registry=[];wf.experiments=[];wfRender()};
+const wfOriginalUpdate=update;
+update=function(){wfOriginalUpdate();if(wfEl('wfDock'))wfRender()};
+wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 </script></body></html>
