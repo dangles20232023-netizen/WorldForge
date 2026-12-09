@@ -1778,11 +1778,11 @@ wf3DApplyCamera=function(){
  if(wf3DAtmosphere)wf3DAtmosphere.visible=!close;
  if(close){
   const t=clamp((wf3DZoom-1.001)/.799,0,1);
-  const altitude=.004+Math.pow(t,1.55)*.82;
+  const altitude=.095+Math.pow(t,1.55)*.82;
   const normal=new THREE.Vector3(0,0,1);
   const tangent=new THREE.Vector3(1,0,0);
   const lookAngle=.10+.20*t;
-  const target=normal.clone().multiplyScalar(Math.cos(lookAngle)).add(tangent.clone().multiplyScalar(Math.sin(lookAngle))).multiplyScalar(1.002);
+  const target=normal.clone().multiplyScalar(Math.cos(lookAngle)).add(tangent.clone().multiplyScalar(Math.sin(lookAngle))).multiplyScalar(.94);
   wf3DCamera.position.copy(normal.multiplyScalar(1+altitude));
   wf3DCamera.lookAt(target);
  }else{
