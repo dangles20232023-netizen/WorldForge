@@ -828,13 +828,29 @@ function wfStartWorld(name,type){
  wfTimeRefresh();
  try{wfLog('World created successfully. The simulation is ready.');}catch(e){}
 }
-wfEl('begin').onclick=()=>{
+wfEl('begin').onclick=(event)=>{
+ if(event)event.preventDefault();
  const name=(wfEl('startName').value||'JEXUDE').trim()||'JEXUDE';
  const type=wfEl('startType').value||'rocky';
- wfStartWorld(name,type);
+ try{
+  running=false;
+  $('welcome').classList.add('hidden');
+  create(name,type);
+  wfTimeHistory.length=0;wfTimeIndex=-1;
+  wfTimeCapture(true);
+  $('play').textContent='▶ RUN';
+  if(wfEl('event'))wfEl('event').textContent='World created. Press RUN or advance time to begin its history.';
+  wfTimeRefresh();
+  wfLog('World created successfully. The simulation is ready.');
+ }catch(err){
+  console.error('WorldForge creation failed:',err);
+  $('welcome').classList.remove('hidden');
+  if(wfEl('event'))wfEl('event').textContent='World creation error: '+(err&&err.message?err.message:String(err));
+  if(wfEl('wfAriaStatus'))wfEl('wfAriaStatus').textContent='World creation error: '+(err&&err.message?err.message:String(err));
+ }
 };
 wfEl('new').onclick=()=>{running=false;$('play').textContent='▶ RUN';$('welcome').classList.remove('hidden')};
-wfEl('reset').onclick=()=>{if(confirm('Reset the current planet timeline?'))wfStartWorld(world.name,world.type)};
+wfEl('reset').onclick=()=>{if(confirm('Reset the current planet timeline?')){create(world.name,world.type);wfTimeHistory.length=0;wfTimeIndex=-1;wfTimeCapture(true);wfTimeRefresh()}};
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
