@@ -1514,11 +1514,11 @@ function wf3DBuild(){
    dummy.quaternion.setFromUnitVectors(up,normal);
    if(isTree&&ti<1500){
     const scale=.65+fract(seed*17.3)*1.25;dummy.scale.set(scale,scale,scale);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();trees.setMatrixAt(ti,dummy.matrix);
+    dummy.updateMatrix();trees.setMatrixAt(ti,dummy.matrix);
     trees.setColorAt(ti,new THREE.Color().setHSL(.25+seed*.07,.34+.2*seed,.20+.12*seed));ti++;
    }else if(ri<900){
     const scale=.45+fract(seed*31.7)*1.7;dummy.scale.set(scale,scale*.7,scale);
-    dummy.rotation.set(seed*2,seed*3,seed*5);dummy.updateMatrix();rocks.setMatrixAt(ri,dummy.matrix);
+    dummy.updateMatrix();rocks.setMatrixAt(ri,dummy.matrix);
     rocks.setColorAt(ri,new THREE.Color().setHSL(.09,.05,.28+seed*.2));ri++;
    }
   }
