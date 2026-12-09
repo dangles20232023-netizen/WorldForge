@@ -529,7 +529,7 @@ wf.sim=wf.sim||{oxygen:0.02,nitrogen:78,carbon:18,phosphorus:35,soil:22,producti
 function wfSimInit(){const q=wf.sim;if(!Number.isFinite(q.oxygen))q.oxygen=world.oxygen||.02;if(!Number.isFinite(q.carbon))q.carbon=world.co2||18;if(!Number.isFinite(q.nitrogen))q.nitrogen=78;}
 function wfAirText(){const q=wf.sim;return 'Nitrogen index: '+q.nitrogen.toFixed(1)+'%\nOxygen index: '+q.oxygen.toFixed(2)+'%\nCarbon dioxide index: '+q.carbon.toFixed(2)+'\nWater vapour index: '+(wf.climate.cloud*.12).toFixed(1)+'\nAtmospheric pressure: '+world.atmos.toFixed(2)+' atm\nGreenhouse influence: '+(q.carbon*.025+world.atmos*.12).toFixed(2)+' (relative index)'}
 function wfCycleText(){const q=wf.sim;return 'Carbon storage: '+q.carbon.toFixed(1)+' · soil organic matter: '+q.soil.toFixed(1)+'\nPhosphorus availability: '+q.phosphorus.toFixed(1)+' · nutrient runoff: '+q.runoff.toFixed(1)+'\nGroundwater reserve: '+q.groundwater.toFixed(1)+' · deep ocean reservoir: '+q.deepOcean.toFixed(1)+'\nWeathering: '+q.weathering.toFixed(1)+' · erosion: '+q.erosion.toFixed(1)+' · ice volume: '+q.iceVolume.toFixed(1)}
-function wfGeoText(){const q=wf.sim;return 'Crust: '+Math.round(world.crust*100)+'% developed\nTectonic activity: '+Math.round(world.tectonics*100)+'%\nVolcanism: '+q.volcanism+'/100\nMagnetic field index: '+Math.round(world.mag*100)+'%\nSurface albedo: '+q.albedo+'/100 · storminess: '+q.storminess+'/100'}
+function wfGeoText(){const q=wf.sim;return 'Crust: '+Math.round(world.crust*100)+'% developed\nTectonic activity: '+Math.round(world.tectonics*100)+'%\nVolcanism: '+q.volcanism+'/100\nMagnetic field index: '+Math.round(world.mag*100)+'%\nSurface albedo: '+q.albedo+'/100 · storminess: '+q.storminess+'/100\nStellar flux: '+q.stellarFlux.toFixed(3)+' Earth-relative · radiative equilibrium: '+q.radiativeTemp.toFixed(1)+' °C\nGreenhouse contribution index: '+q.greenhouse.toFixed(1)+' °C · drought stress: '+q.drought.toFixed(1)+'/100'}
 function wfBiosphereText(){
  const all=world.species||[],producers=all.filter(x=>/producer|plant|algae|photosynth/i.test((x.role||'')+' '+(x.diet||''))),decomp=all.filter(x=>/decomposer|fung|detrit/i.test((x.role||'')+' '+(x.diet||''))),consumers=all.filter(x=>!producers.includes(x)&&!decomp.includes(x));
  return 'Known lineages: '+all.length+'\nProducers: '+producers.length+' · consumers: '+consumers.length+' · decomposers: '+decomp.length+'\nTotal represented population: '+all.reduce((a,x)=>a+(x.pop||0),0).toLocaleString()+'\nPlant biomass index: '+wf.sim.plantBiomass.toFixed(2)+' · decomposer biomass: '+wf.sim.decomposerBiomass.toFixed(2)+'\nEcosystem stability: '+Math.round(wf.sim.ecosystemStability)+'/100';
@@ -707,6 +707,35 @@ wfCommand=function(raw){
  }
  return wfCommandV52(raw);
 };
+
+
+/* V5.3 radiative climate diagnostics and long-term climate hazards */
+wf.sim.stellarFlux=Number.isFinite(wf.sim.stellarFlux)?wf.sim.stellarFlux:1;
+wf.sim.radiativeTemp=Number.isFinite(wf.sim.radiativeTemp)?wf.sim.radiativeTemp:15;
+wf.sim.greenhouse=Number.isFinite(wf.sim.greenhouse)?wf.sim.greenhouse:20;
+wf.sim.drought=Number.isFinite(wf.sim.drought)?wf.sim.drought:0;
+wf.sim.oceanHeat=Number.isFinite(wf.sim.oceanHeat)?wf.sim.oceanHeat:world.temp;
+const wfStepV53=stepOne;
+stepOne=function(){
+ wfStepV53();
+ const q=wf.sim,lum={red:.01,orange:.4,yellow:1,blue:20,erin:1.05}[world.star]||1;
+ q.stellarFlux=lum/Math.max(.0025,world.orbit*world.orbit);
+ const absorbed=clamp(1-(q.albedo/100),.05,.95);
+ q.radiativeTemp=278.5*Math.pow(Math.max(.0001,q.stellarFlux*absorbed/.7),.25)-273.15;
+ q.greenhouse=clamp(world.atmos*(5+q.carbon*.32),0,100);
+ const climateTarget=q.radiativeTemp+q.greenhouse*.28;
+ if(world.oceans){q.oceanHeat+=(world.temp-q.oceanHeat)*.08;world.temp+=(climateTarget-q.oceanHeat)*.000012}
+ else world.temp+=(climateTarget-world.temp)*.000012;
+ q.drought=clamp((35-wf.climate.rain)*.9+(world.temp>30?(world.temp-30)*.8:0)-world.water*.18,0,100);
+ if(year%1000===0){
+  if(q.drought>65&&Math.random()<.2){record('Prolonged drought interval','Low precipitation and elevated evaporation produced a long dry interval in the simplified climate model.');q.plantBiomass=clamp(q.plantBiomass*.92,0,5)}
+  if(q.iceVolume>65&&Math.random()<.12)record('Expanded glacial interval','High ice storage and surface reflectivity indicate an extended cold-climate interval.');
+  if(q.storminess>70&&Math.random()<.12)record('Severe storm period','High wind and temperature-contrast indices produced a severe storm period.');
+  if(world.volcanism>.7&&Math.random()<.1){record('Large volcanic episode','Elevated internal heat produced a major volcanic episode and temporary atmospheric disturbance.');q.carbon=clamp(q.carbon+rand(.2,1.2),0,100)}
+ }
+};
+const wfRenderV53=wfRender;
+wfRender=function(){wfRenderV53();if(wfEl('wfGeoReport'))wfSimRender()};
 
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 
