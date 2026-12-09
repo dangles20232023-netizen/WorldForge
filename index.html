@@ -1399,7 +1399,8 @@ wfEl('wfTutorialClose').onclick=wfTutorialClose;
 wfEl('wfTutorialBack').onclick=()=>{wfTutorialIndex=Math.max(0,wfTutorialIndex-1);wfTutorialRender()};
 wfEl('wfTutorialNext').onclick=()=>{if(wfTutorialIndex===wfTutorialSteps.length-1){wfTutorialClose();wfTutorialIndex=0}else{wfTutorialIndex++;wfTutorialRender()}};
 wfEl('wfTutorialGo').onclick=()=>{const step=wfTutorialSteps[wfTutorialIndex];wfEl('wfDock').style.display='block';wfEl('wfToggle').textContent='HIDE SYSTEMS MENU';wfEl('wfToggle').setAttribute('aria-expanded','true');wfOpenTab(step.tab);wfTutorialClose()};
-\nwfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
+
+wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
 })();
