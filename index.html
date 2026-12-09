@@ -1667,7 +1667,7 @@ wf3DSetZoom=function(v){
  wf3DApplyCamera();wf3DUpdateZoomLabel();
  const status=wfEl('wf3DStatus');if(status)status.textContent=(wf3DZoom<1.8?'SURFACE DETAIL':'PLANET GLOBE')+' · ZOOM '+wf3DZoom.toFixed(3)+'×';
 };
-wf3DZoomIn.onclick=undefined;
+/* Zoom buttons are wired directly below. */
 wfEl('wf3DZoomIn').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(wf3DZoom<1.8?wf3DZoom*.86:wf3DZoom*.78)};
 wfEl('wf3DZoomOut').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(wf3DZoom<1.8?1.8:Math.min(8,wf3DZoom/.78))};
 wfEl('wf3DZoomReset').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(2.7)};
