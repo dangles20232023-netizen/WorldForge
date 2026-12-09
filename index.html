@@ -70,7 +70,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
  <div class="section"><div class="head">EVOLUTIONARY & GEOLOGICAL RECORD</div><div class="body" id="history"><div class="tiny">No major events recorded.</div></div></div>
  <div class="section"><div class="head">SIMULATION</div><div class="body"><div class="field"><label>Speed</label><select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="100">100×</option><option value="1000">1,000×</option></select></div><button id="reset" style="width:100%">Reset timeline</button></div></div>
 </aside></main>
-<footer class="bottom"><div class="year">WORLD AGE<br><b id="yearBottom">0 MYR</b></div><button class="primary" id="play">▶ RUN</button><button id="step1">+ 1 MYR</button><button id="step10">+ 10 MYR</button><button id="step100">+ 100 MYR</button><button id="step1000">+ 1 BYR</button><div class="bar"><i id="progress"></i></div><div class="spacer"></div><button id="new">NEW PLANET</button></footer></div>
+<footer class="bottom"><div class="year">WORLD AGE<br><b id="yearBottom">0 MYR</b></div><button class="primary" id="play">▶ RUN</button><button id="step1">+ 1 MYR</button><button id="step10">+ 10 MYR</button><button id="step100">+ 100 MYR</button><button id="step1000">+ 1 BYR</button><button id="wfBack" title="Go back one recorded step">◀ BACK</button><input id="wfTimeScrub" type="range" min="0" max="0" value="0" step="1" aria-label="Timeline history" style="width:130px;padding:0"><button id="wfForward" title="Go forward one recorded step">FORWARD ▶</button><button id="wfLive" title="Return to latest recorded time">LIVE</button><div class="bar"><i id="progress"></i></div><div class="spacer"></div><button id="new">NEW PLANET</button></footer></div>
 <div class="overlay" id="welcome"><div class="modal"><div class="tag">STAR SYSTEM GENERATOR · BUILD 0.2</div><h2>FORM A NEW PLANET</h2><p>Start with a young world. Its crust cools, tectonic plates move, oceans form, and atmospheric chemistry changes. If conditions permit, life can emerge, diversify and transform the planet.</p><div class="modalgrid"><div class="field"><label>World name</label><input id="startName" value="JEXUDE"></div><div class="field"><label>Archetype</label><select id="startType"><option value="rocky">Rocky terrestrial</option><option value="ocean">Ocean world</option><option value="ice">Ice world</option><option value="desert">Arid terrestrial</option></select></div></div><button class="primary" id="begin" style="width:100%;margin-top:10px">CREATE WORLD</button></div></div>
 <button id="wfToggle" type="button">WORLDFORGE V4 · ARIA</button>
 <section id="wfDock" aria-label="WorldForge V4 control centre" style="display:none">
@@ -736,6 +736,105 @@ stepOne=function(){
 };
 const wfRenderV53=wfRender;
 wfRender=function(){wfRenderV53();if(wfEl('wfGeoReport'))wfSimRender()};
+
+
+/* V5.4: reliable world start + reversible simulation history */
+const wfTimeHistory=[];
+let wfTimeIndex=-1;
+const wfTimeLimit=600;
+function wfTimeLabel(n){return n>=1000?(n/1000).toFixed(2)+' BYR':n+' MYR'}
+function wfTimeRefresh(){
+ const slider=wfEl('wfTimeScrub');if(!slider)return;
+ slider.max=Math.max(0,wfTimeHistory.length-1);
+ slider.value=Math.max(0,wfTimeIndex);
+ slider.disabled=wfTimeHistory.length<2;
+ wfEl('wfBack').disabled=wfTimeIndex<=0;
+ wfEl('wfForward').disabled=wfTimeIndex<0||wfTimeIndex>=wfTimeHistory.length-1;
+ wfEl('wfLive').disabled=wfTimeIndex<0||wfTimeIndex===wfTimeHistory.length-1;
+ slider.title='Recorded point '+(wfTimeIndex+1)+' of '+wfTimeHistory.length;
+}
+function wfTimeCapture(force){
+ if(!world||!wfSnapshot)return;
+ if(wfTimeIndex<wfTimeHistory.length-1)wfTimeHistory.splice(wfTimeIndex+1);
+ const snap=wfSnapshot();
+ if(wfTimeHistory.length&&wfTimeHistory[wfTimeHistory.length-1].year===year){
+  wfTimeHistory[wfTimeHistory.length-1]=snap;
+ }else wfTimeHistory.push(snap);
+ if(wfTimeHistory.length>wfTimeLimit)wfTimeHistory.shift();
+ wfTimeIndex=wfTimeHistory.length-1;
+ wfTimeRefresh();
+}
+function wfTimeRestore(index){
+ if(!wfTimeHistory.length)return;
+ wfTimeIndex=clamp(Number(index)||0,0,wfTimeHistory.length-1);
+ const snap=JSON.parse(JSON.stringify(wfTimeHistory[wfTimeIndex]));
+ Object.assign(world,snap.world);
+ year=snap.year;
+ events=snap.events||[];
+ wf.climate=snap.climate||wf.climate;
+ wf.bodies=snap.bodies||wf.bodies;
+ wf.civilizations=snap.civilizations||[];
+ wf.fossils=snap.fossils||[];
+ wf.registry=snap.registry||[];
+ wf.journal=snap.journal||[];
+ wf.regions=snap.regions||[];
+ wf.sim=snap.sim||wf.sim;
+ running=false;
+ $('play').textContent='▶ RUN';
+ try{wfOriginalUpdate();}catch(e){}
+ try{wfRender();}catch(e){}
+ update();
+ wfTimeRefresh();
+ const msg='Viewing recorded history at '+wfTimeLabel(year)+'. '+(wfTimeIndex===wfTimeHistory.length-1?'You are at the latest point.':'You can move forward again or return to LIVE.');
+ if(wfEl('event'))wfEl('event').textContent=msg;
+}
+const wfStepForHistory=stepOne;
+stepOne=function(){
+ wfStepForHistory();
+ wfTimeCapture(false);
+};
+const wfAdvanceForHistory=advance;
+advance=function(n){
+ const count=clamp(Math.floor(Number(n)||1),1,100000);
+ wfAdvanceForHistory(count);
+ wfTimeRefresh();
+};
+wfEl('wfTimeScrub').oninput=e=>wfTimeRestore(+e.target.value);
+wfEl('wfBack').onclick=()=>wfTimeRestore(wfTimeIndex-1);
+wfEl('wfForward').onclick=()=>wfTimeRestore(wfTimeIndex+1);
+wfEl('wfLive').onclick=()=>wfTimeRestore(wfTimeHistory.length-1);
+
+/* Start from the base creator, then rebuild optional systems defensively.
+   This avoids a failure in an optional panel preventing the core world from opening. */
+function wfStartWorld(name,type){
+ running=false;
+ try{wfOriginalCreate(name,type);}catch(err){
+  console.error('WorldForge base creation warning:',err);
+ }
+ if(!world||!world.species){
+  world={name:String(name||'WORLD').toUpperCase(),type:type||'rocky',size:1,orbit:1,star:'yellow',temp:1400,water:0,atmos:.12,oxygen:0,co2:75,crust:0,heat:1,tectonics:0,mag:0,life:false,species:[],extinct:0,complexity:0,plateDrift:0,impactHeat:0,ice:0,oceans:false,volcanism:1,historySeed:Math.random()*10000};
+ }
+ wf.experiments=[];wf.fossils=[];wf.registry=[];wf.journal=[];wf.civilizations=[];
+ wf.climate={tilt:23,rotation:24,ocean:35,cloud:25,rain:35,wind:30,season:'mild'};
+ wf.bodies=[{name:world.name,type:'planet',orbit:world.orbit||1,moons:1,rings:false,age:0,temp:world.temp,water:world.water,atmos:world.atmos}];
+ wf.regions=[];wf.selectedRegion=0;
+ wf.sim={oxygen:world.oxygen||.02,nitrogen:78,carbon:world.co2||18,phosphorus:35,soil:22,productivity:1,pressure:1,volcanism:30,carbonInput:25,weathering:12,erosion:4,runoff:20,groundwater:25,deepOcean:20,iceVolume:0,albedo:30,storminess:15,plantBiomass:1,decomposerBiomass:.1,ecosystemStability:50,disease:2,parasite:1,nutrientStress:10,stellarFlux:1,radiativeTemp:15,greenhouse:20,drought:0,oceanHeat:world.temp};
+ try{wfOriginalUpdate();}catch(e){console.error('WorldForge display update warning:',e);}
+ try{wfRender();}catch(e){console.error('WorldForge optional panel warning:',e);}
+ wfTimeHistory.length=0;wfTimeIndex=-1;wfTimeCapture(true);
+ $('play').textContent='▶ RUN';
+ $('welcome').classList.add('hidden');
+ if(wfEl('event'))wfEl('event').textContent='World created. Press RUN or advance time to begin its history.';
+ wfTimeRefresh();
+ try{wfLog('World created successfully. The simulation is ready.');}catch(e){}
+}
+wfEl('begin').onclick=()=>{
+ const name=(wfEl('startName').value||'JEXUDE').trim()||'JEXUDE';
+ const type=wfEl('startType').value||'rocky';
+ wfStartWorld(name,type);
+};
+wfEl('new').onclick=()=>{running=false;$('play').textContent='▶ RUN';$('welcome').classList.remove('hidden')};
+wfEl('reset').onclick=()=>{if(confirm('Reset the current planet timeline?'))wfStartWorld(world.name,world.type)};
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
