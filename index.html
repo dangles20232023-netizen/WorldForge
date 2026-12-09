@@ -77,7 +77,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <header><b>WORLDFORGE V4 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
 <nav class="wfTabs">
 <button data-wftab="aria" class="wfActive">ARIA</button><button data-wftab="species">SPECIES LAB</button><button data-wftab="experiments">TIMELINES</button><button data-wftab="planet">PLANET</button><button data-wftab="records">DATABASE</button>
-</nav>
+<button data-wftab="climate">CLIMATE</button><button data-wftab="ecosystem">ECOSYSTEM</button><button data-wftab="solar">SOLAR SYSTEM</button><button data-wftab="civilization">CIVILIZATION</button></nav>
 <div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
@@ -114,6 +114,44 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfCard"><b>Species & lineage registry</b><div id="wfRegistry" class="wfLog"></div></div>
 <div class="wfCard"><b>Fossil & event archive</b><div id="wfFossils" class="wfLog"></div></div>
 <div class="wfCard"><b>System notes</b><div class="wfMuted">Local browser saves are stored on this device. Cloud accounts and cross-device sync require a later Supabase connection.</div></div>
+</div>
+
+<div class="wfPage" id="wfPage-climate">
+<b>CLIMATE, OCEANS & BIOMES</b>
+<div class="wfCard">Climate state: <b id="wfClimateState">—</b><div class="wfMuted" id="wfClimateSummary"></div></div>
+<div class="wfRow"><div><label>Axial tilt (degrees)</label><input id="wfTilt" type="range" min="0" max="90" value="23"></div><div><label>Rotation (hours)</label><input id="wfRotation" type="range" min="2" max="240" value="24"></div></div>
+<div class="wfRow"><div><label>Ocean coverage (%)</label><input id="wfOcean" type="range" min="0" max="100" value="35"></div><div><label>Cloud cover (%)</label><input id="wfCloud" type="range" min="0" max="100" value="25"></div></div>
+<div class="wfRow"><div><label>Rainfall index</label><input id="wfRain" type="range" min="0" max="100" value="35"></div><div><label>Wind index</label><input id="wfWind" type="range" min="0" max="100" value="30"></div></div>
+<button id="wfClimateApply">APPLY CLIMATE PARAMETERS</button>
+<div class="wfCard"><b>Biome distribution estimate</b><div id="wfBiomes" class="wfLog"></div></div>
+<p class="wfMuted">Climate and biome calculations are simplified game rules, not real climate forecasts.</p>
+</div>
+<div class="wfPage" id="wfPage-ecosystem">
+<b>ECOSYSTEM & CREATURE MANAGEMENT</b>
+<label>Select lineage</label><select id="wfEcoSpecies"></select>
+<div class="wfRow"><div><label>Population adjustment</label><input id="wfPopulation" type="number" min="1" value="100"></div><div><label>Behaviour focus</label><select id="wfBehaviour"><option>foraging</option><option>avoidance</option><option>exploration</option><option>cooperation</option><option>territoriality</option></select></div></div>
+<button id="wfPopulationAdd">ADD POPULATION</button><button id="wfPopulationRemove">REMOVE POPULATION</button>
+<button id="wfEvolve">TRIGGER VARIATION EVENT</button><button id="wfRemoveSpecies">REMOVE LINEAGE</button>
+<div class="wfCard"><b>Food-web overview</b><div id="wfEcoWeb" class="wfLog"></div></div>
+<div class="wfCard"><b>Individual behaviour model</b><div id="wfAnimalAI" class="wfLog"></div></div>
+</div>
+<div class="wfPage" id="wfPage-solar">
+<b>SOLAR SYSTEM BUILDER</b>
+<label>Star class</label><select id="wfStarClass"><option value="red">Red dwarf</option><option value="orange">Orange dwarf</option><option value="yellow">Yellow dwarf</option><option value="blue">Blue star</option><option value="erin">Erin (fictional)</option></select>
+<div class="wfRow"><div><label>Orbital distance (AU)</label><input id="wfOrbit" type="number" min=".05" max="100" step=".05" value="1"></div><div><label>Orbital eccentricity</label><input id="wfEcc" type="number" min="0" max=".95" step=".01" value=".02"></div></div>
+<div class="wfRow"><div><label>Moons</label><input id="wfMoons" type="number" min="0" max="12" value="1"></div><div><label>Rings</label><select id="wfRings"><option value="no">None</option><option value="yes">Present</option></select></div></div>
+<button id="wfSolarApply">UPDATE SOLAR SYSTEM</button><button id="wfAddPlanet">ADD PLANET TO SYSTEM</button>
+<div class="wfCard"><b>System bodies</b><div id="wfBodies" class="wfLog"></div></div>
+<p class="wfMuted">This adds editable system records; orbital mechanics are currently illustrative rather than gravitationally simulated.</p>
+</div>
+<div class="wfPage" id="wfPage-civilization">
+<b>INTELLIGENCE & CIVILIZATION</b>
+<div class="wfCard"><b>Emergence conditions</b><div id="wfCivStatus" class="wfMuted">Civilization is rare and not guaranteed.</div></div>
+<label>Intelligence pressure</label><input id="wfIntelligence" type="range" min="0" max="100" value="25">
+<button id="wfCivCheck">ASSESS CIVILIZATION POTENTIAL</button>
+<button id="wfCivSeed">RUN LONG-TERM CULTURAL EXPERIMENT</button>
+<div id="wfCivLog" class="wfCard wfLog">No civilization recorded.</div>
+<p class="wfMuted">Civilization outcomes are abstract worldbuilding events, not detailed human-history simulations.</p>
 </div>
 </section><script>
 (()=>{
@@ -292,6 +330,72 @@ const wfOriginalCreate=create;
 create=function(name,type){wfOriginalCreate(name,type);wf.fossils=[];wf.registry=[];wf.experiments=[];wfRender()};
 const wfOriginalUpdate=update;
 update=function(){wfOriginalUpdate();if(wfEl('wfDock'))wfRender()};
+
+/* V4.1: expanded climate, ecosystem, solar-system and civilization layers */
+wf.climate={tilt:23,rotation:24,ocean:35,cloud:25,rain:35,wind:30,season:'mild'};
+wf.bodies=[{name:world.name||'Primary world',type:'planet',orbit:world.orbit||1,moons:1,rings:false}];
+wf.civilizations=[];
+wf.fossils=wf.fossils||[];
+wfRefreshSpecies=function(){
+ const sel=wfEl('wfEcoSpecies'),list=world.species||[],old=sel.value;
+ sel.innerHTML=list.map(x=>'<option value="'+x.id+'">'+x.name.replace(/[&<>"]/g,'')+'</option>').join('');
+ if(list.some(x=>x.id===old))sel.value=old;
+ const chosen=list.find(x=>x.id===sel.value);
+ wfEl('wfAnimalAI').textContent=chosen?('Species: '+chosen.name+'\nRepresentative individuals: '+chosen.agents.length+'\nAverage experience: '+(chosen.agents.reduce((n,a)=>n+(a.experience||0),0)/Math.max(1,chosen.agents.length)).toFixed(1)+'\nMemory index: '+(chosen.agents.reduce((n,a)=>n+(a.memory||0),0)/Math.max(1,chosen.agents.length)).toFixed(3)+'\nBehaviour tendency: '+(chosen.behaviour||'adaptive generalist')):'No animal lineages currently exist.';
+ wfEl('wfEcoWeb').textContent=list.map(x=>x.name+' ['+x.role+'] consumes '+x.diet+'; population '+Number(x.pop).toLocaleString()).join('\n')||'No food web yet.';
+};
+function wfBiomeEstimate(){
+ const temp=world.temp||0,water=world.water||0,humid=wf.climate.rain;
+ let b=[];
+ if(temp<0)b.push('Polar ice / subglacial habitats');
+ if(temp>=0&&temp<12)b.push(water>15?'Cold ocean and tundra':'Cold steppe');
+ if(temp>=12&&temp<32)b.push(water>25&&humid>45?'Temperate forest and wetlands':water>12?'Grassland and coastal zones':'Dry shrubland');
+ if(temp>=32)b.push(water>20&&humid>55?'Seasonal tropical zones':'Desert and heat-adapted habitats');
+ if(world.oceans||wf.climate.ocean>30)b.push('Aquatic pelagic, coastal and benthic zones');
+ return b.join('\n')||'Extreme environment; specialized habitats may be required.';
+}
+function wfClimateRender(){
+ wfEl('wfClimateState').textContent=(world.temp<0?'Cold':world.temp>35?'Hot':'Temperate')+' · '+(wf.climate.season);
+ wfEl('wfClimateSummary').textContent='Tilt '+wf.climate.tilt+'° · rotation '+wf.climate.rotation+' h · estimated cloud '+wf.climate.cloud+'% · rainfall index '+wf.climate.rain+'/100 · winds '+wf.climate.wind+'/100';
+ wfEl('wfBiomes').textContent=wfBiomeEstimate();
+}
+function wfCivAssess(){
+ const pressure=+wfEl('wfIntelligence').value/100;
+ const complex=(world.species||[]).filter(x=>x.kind==='complex multicellular'||x.intelligence>.45);
+ const candidate=complex.sort((a,b)=>(b.intelligence||0)-(a.intelligence||0))[0];
+ let chance=candidate?Math.min(.8,(candidate.intelligence||.1)*.45+pressure*.25+Math.min(.1,world.complexity*.025)):0;
+ wfEl('wfCivStatus').textContent=candidate?'Candidate lineage: '+candidate.name+'. Abstract potential index: '+Math.round(chance*100)+'%.':'No sufficiently complex candidate lineage is currently recorded. Increase ecological complexity and allow long evolutionary timescales.';
+ return {candidate,chance};
+}
+const wfBaseStep=stepOne;
+stepOne=function(){
+ wfBaseStep();
+ const seasonal=1+Math.sin((year/Math.max(1,wf.climate.rotation))*Math.PI*2)*wf.climate.tilt/180*.08;
+ world.temp+=(seasonal-1)*.03;
+ world.co2=clamp(world.co2+(world.volcanism*.0002)-(world.species.some(x=>x.role==='producer')?.0003:0),0,100);
+ if(year%100===0){wf.climate.season=['spring','summer','autumn','winter'][Math.floor(year/100)%4];}
+ if(year%500===0&&world.species.length){world.species.forEach(sp=>{sp.intelligence=clamp((sp.intelligence||.05)+(sp.role==='predator'||sp.role==='omnivore'?.0005:0),0,1);sp.behaviour=sp.behaviour||'adaptive generalist';});}
+ if(year%1000===0&&world.species.some(x=>(x.intelligence||0)>.5)){
+   const {candidate,chance}=wfCivAssess();
+   if(candidate&&Math.random()<chance*.08&&!wf.civilizations.some(c=>c.lineage===candidate.id)){
+     const civ={name:candidate.name+' culture',lineage:candidate.id,origin:year,stage:'early tool use',technology:1};
+     wf.civilizations.push(civ);record('Intelligent lineage milestone',candidate.name+' develops sustained tool-using behaviour in this abstract simulation.');
+   }
+ }
+};
+wfEl('wfClimateApply').onclick=()=>{wf.climate={tilt:+wfEl('wfTilt').value,rotation:+wfEl('wfRotation').value,ocean:+wfEl('wfOcean').value,cloud:+wfEl('wfCloud').value,rain:+wfEl('wfRain').value,wind:+wfEl('wfWind').value,season:wf.climate.season};world.oceans=wf.climate.ocean>20;record('Climate parameters adjusted','Axial tilt, rotation, ocean coverage, cloud, rainfall and wind parameters changed.');wfClimateRender();update();wfLog('Climate parameters updated.')};
+wfEl('wfPopulationAdd').onclick=()=>{let sp=world.species.find(x=>x.id===wfEl('wfEcoSpecies').value);if(!sp)return;sp.pop=clamp(sp.pop+Math.max(1,+wfEl('wfPopulation').value||1),1,2000000000);record('Population intervention','Added individuals to '+sp.name+'.');update();wfRefreshSpecies()};
+wfEl('wfPopulationRemove').onclick=()=>{let sp=world.species.find(x=>x.id===wfEl('wfEcoSpecies').value);if(!sp)return;sp.pop=Math.max(0,sp.pop-Math.max(1,+wfEl('wfPopulation').value||1));record('Population intervention','Removed individuals from '+sp.name+'.');if(!sp.pop){world.species=world.species.filter(x=>x!==sp);record('Managed extinction',sp.name+' was removed by the operator.')}update();wfRefreshSpecies()};
+wfEl('wfRemoveSpecies').onclick=()=>{let sp=world.species.find(x=>x.id===wfEl('wfEcoSpecies').value);if(!sp)return;if(confirm('Remove '+sp.name+' from this timeline?')){world.species=world.species.filter(x=>x!==sp);record('Lineage removed','The operator removed '+sp.name+'.');update();wfRefreshSpecies()}};
+wfEl('wfEvolve').onclick=()=>{let sp=world.species.find(x=>x.id===wfEl('wfEcoSpecies').value);if(!sp)return;const gene=['size','speed','metabolism','defence','reproduction','tolerance'][Math.floor(Math.random()*6)];sp.genes[gene]=clamp(sp.genes[gene]+rand(-.15,.15),.05,1.5);sp.mutation++;sp.trait='operator-triggered variation: '+gene;record('Experimental genetic variation',sp.name+' received a variation in '+gene+'.');update();wfRefreshSpecies()};
+wfEl('wfEcoSpecies').onchange=wfRefreshSpecies;
+wfEl('wfSolarApply').onclick=()=>{world.star=wfEl('wfStarClass').value;world.orbit=clamp(+wfEl('wfOrbit').value,.05,100);wf.bodies[0].orbit=world.orbit;wf.bodies[0].moons=clamp(+wfEl('wfMoons').value,0,12);wf.bodies[0].rings=wfEl('wfRings').value==='yes';wf.bodies[0].eccentricity=clamp(+wfEl('wfEcc').value,0,.95);record('Solar system updated','Stellar class and primary orbit parameters were adjusted.');wfRender();update();wfLog('Solar system parameters updated.')};
+wfEl('wfAddPlanet').onclick=()=>{let n=wf.bodies.length+1;wf.bodies.push({name:'World '+n,type:'planet',orbit:n*1.4,moons:0,rings:false});wfEl('wfBodies').textContent=wf.bodies.map(x=>x.name+' · '+x.type+' · '+x.orbit+' AU · moons '+x.moons+(x.rings?' · rings':'' )).join('\n');wfLog('Added a new planet record to the system. It is currently a system-design record, not a separately simulated world.')};
+wfEl('wfCivCheck').onclick=()=>{const r=wfCivAssess();wfEl('wfCivLog').textContent=r.candidate?'Candidate: '+r.candidate.name+'\nPotential index: '+Math.round(r.chance*100)+'%\nThis is a speculative game heuristic.':'No current candidate. Encourage long-term diversification and complex ecological niches.'};
+wfEl('wfCivSeed').onclick=()=>{const r=wfCivAssess();if(!r.candidate){wfEl('wfCivLog').textContent='No candidate lineage. The experiment cannot begin yet.';return}const civ={name:r.candidate.name+' culture',lineage:r.candidate.id,origin:year,stage:'experimental cultural pathway',technology:1};wf.civilizations.push(civ);record('Cultural experiment started',civ.name+' begins a speculative tool-use pathway.');wfEl('wfCivLog').textContent='Experiment created: '+civ.name+'\nStarting stage: '+civ.stage;};
+const wfRenderBase=wfRender;
+wfRender=function(){wfRenderBase();if(wfEl('wfEcoSpecies'))wfRefreshSpecies();if(wfEl('wfClimateState'))wfClimateRender();if(wfEl('wfBodies'))wfEl('wfBodies').textContent=wf.bodies.map(x=>x.name+' · '+x.type+' · '+x.orbit+' AU · moons '+x.moons+(x.rings?' · rings':'' )).join('\n');if(wfEl('wfCivLog')&&wf.civilizations.length)wfEl('wfCivLog').textContent=wf.civilizations.map(c=>c.name+' · '+c.stage+' · origin '+c.origin+' MYR').join('\n');};
+
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
