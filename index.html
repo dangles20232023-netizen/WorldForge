@@ -90,13 +90,13 @@ function addSpecies(index,parent=null){
  let base=speciesKinds[Math.min(index,speciesKinds.length-1)],suffix=['A','B','C','D','E','F','G','H'][Math.floor(Math.random()*8)];
  let genes=parent?{size:parent.genes.size,speed:parent.genes.speed,metabolism:parent.genes.metabolism,defence:parent.genes.defence,reproduction:parent.genes.reproduction,tolerance:parent.genes.tolerance}:{size:rand(.3,1.2),speed:rand(.2,1),metabolism:rand(.3,1),defence:rand(.1,.9),reproduction:rand(.3,1),tolerance:rand(.2,.9)};
  let body=parent?parent.body:bodyPlans[Math.min(index,bodyPlans.length-1)];
- let s={id:Math.random().toString(36).slice(2,8),name:parent?parent.name+' variant '+suffix:base[0]+' '+suffix,kind:base[1],diet:parent?parent.diet:base[2],role:parent?parent.role:base[3],body,age:0,pop:Math.floor(rand(45,120)),trait:parent?parent.trait:traitPool[Math.floor(Math.random()*traitPool.length)],genes,fitness:0,adaptations:0,mutation:0,agents:Array.from({length:18},()=>({x:rand(-.85,.85),y:rand(-.7,.7),heading:rand(0,Math.PI*2),energy:rand(.4,1)}))};
+ let s={id:Math.random().toString(36).slice(2,8),name:parent?parent.name+' variant '+suffix:base[0]+' '+suffix,kind:base[1],diet:parent?parent.diet:base[2],role:parent?parent.role:base[3],body,age:0,pop:Math.floor(rand(45,120)),trait:parent?parent.trait:traitPool[Math.floor(Math.random()*traitPool.length)],genes,fitness:0,adaptations:0,mutation:0,parentId:parent?parent.id:null,designed:false,intelligence:rand(.02,.25),agents:Array.from({length:18},()=>({x:rand(-.85,.85),y:rand(-.7,.7),heading:rand(0,Math.PI*2),energy:rand(.4,1),memory:0,experience:0}))};
  world.species.push(s);world.complexity=Math.max(world.complexity,index>=7?3:index>=4?2:index>=3?1:0);
  record('New lineage: '+s.name,'Body plan: '+s.body+'. Diet: '+s.diet+'. The population begins with inherited genetic variation.');
 }
 function stepOne(){
  year++;let t=world.type==='ice'?-18:world.type==='desert'?38:world.type==='ocean'?26:20;
- let starFactor={red:.72,orange:.86,yellow:1,blue:1.45}[world.star]||1;
+ let starFactor={red:.72,orange:.86,yellow:1,blue:1.45}[world.star]||1;if(world.star==='erin')starFactor*=1+.14*(year/1000);
  let target= t*Math.sqrt(starFactor)/Math.sqrt(world.orbit);
  let cooling=.0017+world.crust*.0002;
  world.temp+=(target-world.temp)*cooling;
@@ -132,7 +132,7 @@ function stepOne(){
        a.x+=Math.cos(a.heading)*stride;a.y+=Math.sin(a.heading)*stride;
        if(Math.abs(a.x)>.9||Math.abs(a.y)>.78)a.heading+=Math.PI*.75;
        a.x=clamp(a.x,-.9,.9);a.y=clamp(a.y,-.78,.78);
-       a.energy=clamp(a.energy+(.02*s.fitness)-.012,0,1);
+       a.energy=clamp(a.energy+(.02*s.fitness)-.012,0,1);a.experience=(a.experience||0)+1;a.memory=clamp((a.memory||0)+.0002*s.fitness,0,1);
      });
      if(Math.random()<.018){let a=s.agents[Math.floor(Math.random()*s.agents.length)];if(a&&s.agents.length<50)s.agents.push({x:a.x+rand(-.04,.04),y:a.y+rand(-.04,.04),heading:rand(0,6.28),energy:.7})}
      if(Math.random()<.006&&s.agents.length>8)s.agents.pop();
@@ -152,7 +152,7 @@ function stepOne(){
    }
    if(year%250===0&&world.species.length>=3&&Math.random()<.25){
      let vulnerable=world.species.filter(s=>s.fitness<.35);
-     if(vulnerable.length){let victim=vulnerable[Math.floor(Math.random()*vulnerable.length)];world.extinct+=victim.pop;world.species=world.species.filter(s=>s!==victim);record('Lineage extinction',victim.name+' disappears as environmental conditions shift.')}
+     if(vulnerable.length){let victim=vulnerable[Math.floor(Math.random()*vulnerable.length)];world.extinct+=victim.pop;world.species=world.species.filter(s=>s!==victim);wf.fossils.push({name:victim.name,age:year,note:'Heuristic fossil archive entry created after lineage extinction.'});record('Lineage extinction',victim.name+' disappears as environmental conditions shift.')}
    }
    if(year%500===0&&world.complexity>=2&&world.oxygen<20){world.oxygen=clamp(world.oxygen+rand(.2,1.2),0,21);record('Atmospheric oxygenation','Photosynthetic organisms gradually increase free oxygen in the atmosphere.')}
    if(year%750===0&&world.species.length>0){let s=world.species[Math.floor(Math.random()*world.species.length)];s.trait=traitPool[Math.floor(Math.random()*traitPool.length)];s.adaptations++;record('Evolutionary adaptation',s.name+' spreads a new adaptation: '+s.trait+'.')}
@@ -267,7 +267,7 @@ function wfExport(){const data={version:4,world,year,events,wf:{experiments:wf.e
 function wfImport(data){if(!data||!data.world||!Array.isArray(data.world.species))throw new Error('This file does not look like a WorldForge world save.');Object.assign(world,data.world);year=Number(data.year)||0;events=data.events||[];wf.experiments=data.wf?.experiments||[];wf.fossils=data.wf?.fossils||[];wf.registry=data.wf?.registry||[];running=false;update();wfRender();wfLog('World imported successfully.');}
 function wfCommand(raw){
  const cmd=raw.trim(),low=cmd.toLowerCase();if(!cmd)return;
- if(low==='help'||low==='commands'){wfLog('Commands: report · advance [years] · add water [amount] · add co2 [amount] · create species [name] · save · load · family tree · experiment info');return}
+ if(low==='load aurelia'||low==='scenario aurelia'){create('AURELIA','rocky');world.star='erin';world.orbit=1;world.temp=900;world.water=0;world.atmos=.18;world.co2=82;world.heat=1;world.mag=0;world.oceans=false;record('Aurelia scenario begins','A dry, volcanic young world orbits Erin, a star whose brightness rises by 14% per billion simulated years.');update();wfRender();wfLog('Aurelia scenario loaded. Erin brightens by 14% per billion simulated years. Add an icy impactor and explore the emergence of life.');return}\n if(low==='help'||low==='commands'){wfLog('Commands: report · advance [years] · add water [amount] · add co2 [amount] · create species [name] · save · load · family tree · experiment info');return}
  if(low==='report'||low==='status'||low.includes('planet report')){wfLog(world.name+' is '+Math.round(world.temp)+' °C with '+world.water.toFixed(1)+'% surface water, '+world.atmos.toFixed(2)+' atm, '+world.species.length+' lineages and '+world.extinct+' cumulative extinct population. Habitability index: '+Math.round(hab()*100)+'%.');return}
  let m=low.match(/^advance\s+(\d+)/);if(m){advance(clamp(+m[1],1,100000));wfRender();wfLog('Advanced the simulation by '+m[1]+' model years.');return}
  m=low.match(/^add water\s+([\d.]+)/);if(m){world.water=clamp(world.water+(+m[1]),0,100);record('ARIA intervention','Added '+m[1]+' surface water units.');update();wfRender();wfLog('Added '+m[1]+' water units.');return}
