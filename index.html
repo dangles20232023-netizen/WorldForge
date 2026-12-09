@@ -133,6 +133,8 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <button id="wfBioSeed">INTRODUCE PRODUCER COMMUNITY</button>
 <button id="wfBioFungi">INTRODUCE DECOMPOSER COMMUNITY</button>
 <div class="wfCard"><b>Ecological warnings</b><div id="wfEcoWarnings" class="wfMuted">No assessment yet.</div></div>
+<div class="wfCard"><b>INDIVIDUAL CREATURE AI</b><label>Species</label><select id="wfAnimalSpecies"></select><div id="wfAnimalReport" class="wfMuted">No individual records yet.</div></div>
+<div class="wfCard"><b>HEALTH & ECOLOGICAL PRESSURES</b><div id="wfHealthReport" class="wfMuted">Loading...</div><button id="wfHealthRun">RUN ECOSYSTEM HEALTH ASSESSMENT</button></div>
 </div>
 <div class="wfPage" id="wfPage-map">
 <b>PLANET SURFACE & REGIONAL EDITOR</b><p class="wfMuted">Generated 12 × 8 abstract surface grid. Select a tile to inspect or edit terrain. This is a strategic map, not satellite imagery.</p>
@@ -171,7 +173,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfRow"><div><label>Moons</label><input id="wfMoons" type="number" min="0" max="12" value="1"></div><div><label>Rings</label><select id="wfRings"><option value="no">None</option><option value="yes">Present</option></select></div></div>
 <button id="wfSolarApply">UPDATE SOLAR SYSTEM</button><button id="wfAddPlanet">ADD PLANET TO SYSTEM</button>
 <div class="wfCard"><b>System bodies</b><div id="wfBodies" class="wfLog"></div></div>
-<p class="wfMuted">This adds editable system records; orbital mechanics are currently illustrative rather than gravitationally simulated.</p>
+<p class="wfMuted">Other planets now maintain their own simplified climate, water, atmosphere, age and habitability state. Their orbital mechanics remain illustrative, not gravitationally simulated.</p>
 </div>
 <div class="wfPage" id="wfPage-civilization">
 <b>INTELLIGENCE & CIVILIZATION</b>
@@ -598,6 +600,92 @@ stepOne=function(){
 };
 const wfRenderV50=wfRender;
 wfRender=function(){wfRenderV50();wfSimRender()};
+
+
+/* V5.1: individual behaviour, ecosystem health, geology and independent planet climates */
+wf.sim.disease=Number.isFinite(wf.sim.disease)?wf.sim.disease:2;
+wf.sim.parasite=Number.isFinite(wf.sim.parasite)?wf.sim.parasite:1;
+wf.sim.nutrientStress=Number.isFinite(wf.sim.nutrientStress)?wf.sim.nutrientStress:10;
+function wfAnimalRender(){
+ const sel=wfEl('wfAnimalSpecies'),all=world.species||[],old=sel.value;
+ sel.innerHTML=all.map(x=>'<option value="'+x.id+'">'+x.name.replace(/[&<>"]/g,'')+'</option>').join('');
+ if(all.some(x=>x.id===old))sel.value=old;
+ const sp=all.find(x=>x.id===sel.value),agents=sp?.agents||[];
+ if(!sp){wfEl('wfAnimalReport').textContent='No species or representative individuals recorded.';return}
+ const avg=k=>agents.length?agents.reduce((a,x)=>a+(Number(x[k])||0),0)/agents.length:0;
+ wfEl('wfAnimalReport').textContent='Lineage: '+sp.name+'\nRepresentative individuals: '+agents.length+'\nAverage energy: '+avg('energy').toFixed(2)+'\nAverage memory: '+avg('memory').toFixed(2)+'\nAverage experience: '+avg('experience').toFixed(2)+'\nAverage curiosity: '+avg('curiosity').toFixed(2)+'\nAverage sociability: '+avg('sociability').toFixed(2)+'\nAverage health: '+avg('health').toFixed(2)+'\nBehaviour: '+(sp.behaviour||'explore, forage and respond to local conditions')+'\nPopulation: '+Number(sp.pop||0).toLocaleString();
+}
+function wfHealthRender(){
+ const all=world.species||[],q=wf.sim;
+ const total=all.reduce((a,x)=>a+(x.pop||0),0),small=all.filter(x=>x.pop<10).length;
+ wfEl('wfHealthReport').textContent='Disease pressure index: '+q.disease.toFixed(1)+'/100\nParasite pressure index: '+q.parasite.toFixed(1)+'/100\nNutrient stress: '+q.nutrientStress.toFixed(1)+'/100\nSmall vulnerable lineages: '+small+'\nTotal population estimate: '+total.toLocaleString()+'\nEcosystem stability: '+Math.round(q.ecosystemStability)+'/100';
+}
+wfEl('wfAnimalSpecies').onchange=wfAnimalRender;
+wfEl('wfHealthRun').onclick=()=>{const q=wf.sim,all=world.species||[];q.nutrientStress=clamp(35-q.soil*.3-q.plantBiomass*8,0,100);q.disease=clamp(2+all.length*1.8+(all.length>8?8:0)-q.ecosystemStability*.12,0,100);q.parasite=clamp(all.length*1.3+q.disease*.18,0,100);wfHealthRender();wfLog('Ecosystem health assessment completed. These are ecological pressure indices, not medical diagnoses.')};
+const wfStepV51=stepOne;
+stepOne=function(){
+ wfStepV51();
+ const q=wf.sim,all=world.species||[];
+ all.forEach(sp=>{
+  sp.agents=sp.agents||[];
+  sp.agents.forEach(a=>{
+   a.curiosity=Number.isFinite(a.curiosity)?a.curiosity:rand(.1,.8);
+   a.sociability=Number.isFinite(a.sociability)?a.sociability:rand(.1,.8);
+   a.health=Number.isFinite(a.health)?a.health:rand(.65,1);
+   a.age=(a.age||0)+1;
+   a.energy=clamp((a.energy||.5)+(sp.role==='producer'?.015:-.012)+rand(-.025,.025),0,1);
+   a.memory=clamp((a.memory||0)+a.curiosity*.002,0,1);
+   a.experience=clamp((a.experience||0)+.001,0,1);
+   a.health=clamp(a.health+(a.energy>.25?.002:-.008)-q.disease*.00004,0,1);
+   a.heading=(a.heading||0)+rand(-.35,.35);
+   a.x=clamp((a.x||0)+Math.cos(a.heading)*.012,-.98,.98);
+   a.y=clamp((a.y||0)+Math.sin(a.heading)*.012,-.85,.85);
+  });
+  if(sp.agents.length>30)sp.agents=sp.agents.slice(0,30);
+  if(sp.agents.length&&sp.agents.reduce((n,a)=>n+a.health,0)/sp.agents.length<.2)sp.pop=Math.max(0,Math.round(sp.pop*.999));
+  if(sp.pop>0&&sp.agents.length<18&&Math.random()<.025)sp.agents.push({x:rand(-.8,.8),y:rand(-.7,.7),heading:rand(0,Math.PI*2),energy:.7,memory:0,experience:0,curiosity:rand(.1,.8),sociability:rand(.1,.8),health:.9,age:0});
+  if(sp.pop>0)sp.behaviour=sp.role==='predator'?'stalk, pursue and avoid larger threats':sp.role==='herbivore'?'forage, migrate and scan for danger':sp.role==='producer'?'grow toward available light and resources':sp.role==='decomposer'?'break down organic matter and recycle nutrients':'explore, forage and respond to environmental cues';
+ });
+ if(year%10===0){
+  q.disease=clamp(q.disease+(all.length>5?.015:-.01)+(q.nutrientStress>60?.02:0),0,100);
+  q.parasite=clamp(q.parasite+(all.length>3?.01:-.015),0,100);
+  q.nutrientStress=clamp(30-q.soil*.28-q.plantBiomass*7+q.runoff*.04,0,100);
+  all.forEach(sp=>{const stress=(q.disease+q.parasite+q.nutrientStress)/300;sp.pop=Math.max(0,Math.round(sp.pop*(1-stress*.006)));});
+ }
+ if(year%1000===0&&wf.regions?.length){
+  wf.regions.forEach(r=>{
+   if(world.tectonics>.25&&Math.random()<world.tectonics*.04){r.elevation=clamp(r.elevation+rand(1,8),-100,100);if(r.elevation>65)r.terrain='mountain'}
+   r.elevation=clamp(r.elevation-(q.erosion/100)*rand(0,.4),-100,100);
+   if(r.terrain==='ocean'&&world.volcanism>.65&&Math.random()<.015){r.terrain='mountain';r.elevation=rand(15,60)}
+  });
+  if(world.tectonics>.6&&Math.random()<.08)record('Major tectonic reorganisation','Long-term plate activity altered regional elevations and volcanic provinces in the abstract surface model.');
+ }
+ (wf.bodies||[]).forEach(b=>{
+  b.age=(b.age||0)+1;b.temp=Number.isFinite(b.temp)?b.temp:Math.round(18/Math.sqrt(Math.max(.05,b.orbit||1)));
+  b.water=Number.isFinite(b.water)?b.water:Math.max(0,Math.min(100,45-(b.orbit||1)*4));
+  b.atmos=Number.isFinite(b.atmos)?b.atmos:.8;
+  const insolation=({red:.72,orange:.86,yellow:1,blue:1.45,erin:1}[world.star]||1)/Math.sqrt(Math.max(.05,b.orbit||1));
+  const target=20*insolation+b.atmos*.8;
+  b.temp+=(target-b.temp)*.002;
+  b.water=clamp(b.water+(b.temp>-20&&b.temp<90?.001:-.002),0,100);
+  b.habitability=clamp(1-Math.abs(b.temp-18)/100,0,1)*clamp(b.water/30,0,1)*clamp(b.atmos,0,2)/2;
+  b.lifePotential=clamp((b.habitability-.25)*1.4,0,1);
+ });
+};
+const wfAddPlanetV51=wfEl('wfAddPlanet').onclick;
+wfEl('wfAddPlanet').onclick=()=>{
+ const n=wf.bodies.length+1,orbit=+wfEl('wfOrbit').value||n*1.4;
+ wf.bodies.push({name:'World '+n,type:'planet',orbit,moons:+wfEl('wfMoons').value||0,rings:wfEl('wfRings').value==='yes',age:0,temp:Math.round(18/Math.sqrt(Math.max(.05,orbit))),water:Math.max(0,Math.min(100,45-orbit*4)),atmos:.8,habitability:.25,lifePotential:0});
+ wfEl('wfBodies').textContent=wf.bodies.map(x=>x.name+' · '+x.type+' · '+x.orbit+' AU · '+Math.round(x.temp)+' °C · water '+x.water.toFixed(1)+'% · habitability '+Math.round((x.habitability||0)*100)+'% · moons '+x.moons+(x.rings?' · rings':'' )).join('\n');
+ wfLog('Added an independently evolving planetary climate record to the system.');
+};
+const wfSolarRefreshV51=wfRender;
+wfRender=function(){
+ wfSolarRefreshV51();
+ if(wfEl('wfAnimalSpecies'))wfAnimalRender();
+ if(wfEl('wfHealthReport'))wfHealthRender();
+ if(wfEl('wfBodies'))wfEl('wfBodies').textContent=(wf.bodies||[]).map(x=>x.name+' · '+x.type+' · '+x.orbit+' AU · '+Math.round(x.temp||0)+' °C · water '+Number(x.water||0).toFixed(1)+'% · habitability '+Math.round((x.habitability||0)*100)+'% · moons '+x.moons+(x.rings?' · rings':'' )).join('\n')||'No additional bodies recorded.';
+};
 
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 
