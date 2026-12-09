@@ -68,6 +68,12 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 #wfDock #wfFeatureList .wfFeatureEntry small{display:block;color:#91a0b4;font-size:9px;margin-top:3px}
 #wfDock #wfFeatureList .wfFeatureEntry em{font-style:normal;color:#91a0b4;font-size:9px}
 #wfDock #wfFeatureList .wfFeatureEntry.wfFeatureOn{border-left:3px solid #8fd19e}
+/* V5.7 advanced 10,000-module workshop */
+#wfDock #wfAdvancedList .wfAdvancedEntry{display:flex;gap:8px;align-items:center;width:100%;text-align:left;text-transform:none;margin:3px 0;padding:8px;background:#0a1726;border:1px solid #293b52;min-height:40px}
+#wfDock #wfAdvancedList .wfAdvancedEntry span{flex:1}
+#wfDock #wfAdvancedList .wfAdvancedEntry small{display:block;color:#91a0b4;font-size:9px;margin-top:3px}
+#wfDock #wfAdvancedList .wfAdvancedEntry em{font-style:normal;color:#91a0b4;font-size:9px}
+#wfDock #wfAdvancedList .wfAdvancedEntry.wfAdvancedOn{border-left:3px solid #8fd19e}
 /* V5.4 accessible control centre and anatomy lab */
 #wfDock .wfQuick button{min-height:40px;font-size:11px}#wfDock button{min-height:34px}#wfDock label{line-height:1.5}#wfDock :focus-visible{outline:3px solid #ffd27a!important;outline-offset:3px!important}#wfDock .wfLog{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}#wfDock .wfAnatomyFigure{background:#07101c;border:1px solid #344258;border-radius:8px;padding:8px;margin:8px 0}#wfDock .wfAnatomyFigure svg{display:block;max-height:260px}#wfDock .wfLayerGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#wfDock .wfLayerGrid label{display:flex;align-items:center;gap:7px;background:#101d2d;padding:7px;border-radius:5px}#wfDock .wfLayerGrid input{width:auto;margin:0}#wfDock .wfRow button{flex:1}@media(max-width:520px){#wfDock .wfLayerGrid{grid-template-columns:1fr}}
 </style></head>
@@ -129,7 +135,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 </div>
 <nav class="wfTabs" aria-label="All simulator systems">
 <button data-wftab="aria" data-search="aria assistant commands scientist help" class="wfActive">ARIA</button><button data-wftab="species" data-search="species designer creature create anatomy organism">SPECIES LAB</button><button data-wftab="experiments" data-search="timelines experiments alternate worlds snapshots rewind">TIMELINES</button><button data-wftab="planet" data-search="planet configuration settings world">PLANET</button><button data-wftab="records" data-search="database species registry fossils records">DATABASE</button>
-<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button><button data-wftab="catalog" data-search="1000 discoveries field guide encyclopedia science research catalogue">1000 DISCOVERIES</button><button data-wftab="features" data-search="1000 features upgrades simulation modules controls systems mechanics">1000 FEATURES</button></nav>
+<button data-wftab="climate" data-search="climate weather atmosphere temperature">CLIMATE</button><button data-wftab="ecosystem" data-search="ecosystem creature animal AI behavior population food web">ECOSYSTEM & CREATURE AI</button><button data-wftab="solar" data-search="solar system star orbit moons planets">SOLAR SYSTEM</button><button data-wftab="civilization" data-search="civilization intelligence tools culture">CIVILIZATION</button><button data-wftab="research" data-search="research journal discoveries hypotheses predictions">RESEARCH</button><button data-wftab="analytics" data-search="analytics charts statistics population">ANALYTICS</button><button data-wftab="map" data-search="surface map atlas regions terrain zoom planet">SURFACE MAP</button><button data-wftab="genetics" data-search="genetics DNA mutation evolution natural selection">GENETICS</button><button data-wftab="earth" data-search="earth systems geology water carbon phosphorus">EARTH SYSTEMS</button><button data-wftab="life" data-search="living systems origin life biology organisms">LIVING SYSTEMS</button><button data-wftab="creature" data-search="creature AI individual animal behavior memory decisions energy health agent">CREATURE AI CENTER</button><button data-wftab="anatomy" data-search="anatomy internal organs cross section skeleton muscles respiration digestion isolate inspect">ANATOMY LAB</button><button data-wftab="catalog" data-search="1000 discoveries field guide encyclopedia science research catalogue">1000 DISCOVERIES</button><button data-wftab="features" data-search="1000 features upgrades simulation modules controls systems mechanics">1000 FEATURES</button><button data-wftab="advanced" data-search="10000 advanced modules fine tuning simulation micro features mechanics">10,000 ADVANCED</button></nav>
 <div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
@@ -229,6 +235,17 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfRow"><button id="wfFeaturePrev">PREVIOUS RESULTS</button><button id="wfFeatureNextPage">MORE RESULTS</button></div>
 <div class="wfCard"><b>ACTIVE SYSTEM INFLUENCES</b><div id="wfFeatureEffects" class="wfMuted">No modules active. Enable modules to influence the simulation.</div></div>
 <button id="wfFeatureReset">RESET ALL FEATURE SETTINGS</button>
+</div>
+<div class="wfPage" id="wfPage-advanced">
+<b>ADVANCED SIMULATION WORKSHOP · 10,000 ADDITIONAL MODULES</b>
+<p class="wfMuted">A second layer of tiny, individually switchable modifiers. Each module combines a system, a mechanism and a tuning profile. Enabled modules contribute bounded, subtle influences to the matching planetary-system index on each simulation step. They are experimental game modifiers, not independently validated physical laws.</p>
+<div class="wfCard"><div class="wfRow"><div><b id="wfAdvancedActive">0 / 10,000 active</b><div class="wfMuted" id="wfAdvancedInactive">10,000 inactive</div></div><div style="text-align:right"><b id="wfAdvancedPageLabel">Page 1 / 100</b><div class="wfMuted">100 modules per page</div></div></div><div class="meter"><i id="wfAdvancedMeter" style="width:0%"></i></div>
+<label for="wfAdvancedSearch">SEARCH 10,000 MODULES</label><input id="wfAdvancedSearch" type="search" placeholder="Search systems, mechanisms, or profiles...">
+<div class="wfRow"><div><label for="wfAdvancedDomain">SYSTEM</label><select id="wfAdvancedDomain"><option value="all">All systems</option><option>Atmospheric Composition</option><option>Carbon Cycle</option><option>Nitrogen Cycle</option><option>Oxygen Cycle</option><option>Phosphorus Cycle</option><option>Soil Dynamics</option><option>Plant Productivity</option><option>Decomposer Networks</option><option>Hydrology</option><option>Groundwater</option><option>Ocean Reservoirs</option><option>Ice Dynamics</option><option>Surface Reflectivity</option><option>Storm Systems</option><option>Ecosystem Stability</option><option>Disease Ecology</option><option>Parasite Ecology</option><option>Nutrient Stress</option><option>Radiative Climate</option><option>Geochemical Weathering</option></select></div><div><label for="wfAdvancedStatus">STATUS</label><select id="wfAdvancedStatus"><option value="all">All modules</option><option value="active">Active only</option><option value="inactive">Inactive only</option></select></div></div>
+<div class="wfRow"><button id="wfAdvancedEnableAll">ENABLE ALL 10,000</button><button id="wfAdvancedDisableAll">DISABLE ALL</button></div><div class="wfMuted" id="wfAdvancedResultCount" aria-live="polite">Showing 10,000 modules</div></div>
+<div class="wfCard"><b>MODULE INSPECTOR</b><p id="wfAdvancedDescription" class="wfMuted">Select a module to inspect its influence.</p><div id="wfAdvancedMeta" class="wfMuted"></div><button id="wfAdvancedToggle" class="primary" disabled>TOGGLE MODULE</button><button id="wfAdvancedNext">NEXT MODULE</button></div>
+<div id="wfAdvancedList" class="wfCard" style="max-height:440px;overflow:auto" aria-live="polite"></div><div class="wfRow"><button id="wfAdvancedPrev">PREVIOUS PAGE</button><button id="wfAdvancedNextPage">NEXT PAGE</button></div>
+<div class="wfCard"><b>ACTIVE MODULE BREAKDOWN</b><div id="wfAdvancedBreakdown" class="wfMuted">No advanced modules active.</div></div><button id="wfAdvancedReset">RESET ADVANCED MODULES</button>
 </div>
 <div class="wfPage" id="wfPage-map">
 <b>PLANETARY ATLAS</b><p class="wfMuted">Explore the generated 12 × 8 planetary surface. Switch scientific layers, select any region, and inspect its local conditions. Map values are simplified estimates, not satellite measurements.</p>
@@ -1171,6 +1188,54 @@ stepOne=function(){
 };
 const wfFeatureTabBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfFeatureTabBase(tab,anchor);if(tab==='features')wfFeatureRender()};
 const wfFeatureCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open features'||low==='feature workshop'){wfOpenTab('features');wfLog('Opened the 1,000-module feature workshop.');return}if(low==='feature status'){wfLog(wfFeatureEnabled.size+' of 1,000 feature modules are active.');return}return wfFeatureCommandBase(raw)};
+
+
+/* V5.7: 10,000 additional advanced simulation modules */
+const wfAdvancedSystems=[
+ ['Atmospheric Composition','pressure'],['Carbon Cycle','carbon'],['Nitrogen Cycle','nitrogen'],['Oxygen Cycle','oxygen'],['Phosphorus Cycle','phosphorus'],
+ ['Soil Dynamics','soil'],['Plant Productivity','productivity'],['Decomposer Networks','decomposerBiomass'],['Hydrology','runoff'],['Groundwater','groundwater'],
+ ['Ocean Reservoirs','deepOcean'],['Ice Dynamics','iceVolume'],['Surface Reflectivity','albedo'],['Storm Systems','storminess'],['Ecosystem Stability','ecosystemStability'],
+ ['Disease Ecology','disease'],['Parasite Ecology','parasite'],['Nutrient Stress','nutrientStress'],['Radiative Climate','greenhouse'],['Geochemical Weathering','weathering']
+];
+const wfAdvancedMechanisms=['retention','exchange','buffering','transport','seasonal response','threshold response','feedback strength','regional mixing','long-term storage','resource availability','recovery rate','background flux','surface interaction','deep reservoir transfer','variability damping','variability amplification','cycling efficiency','environmental sensitivity','system resilience','cross-system coupling'];
+const wfAdvancedProfiles=['trace','very low','low','low-medium','medium-low','moderate','medium-high','high','very high','maximum','slow','rapid','delayed','persistent','episodic','seasonal','regional','local','global','adaptive','buffered','sensitive','resilient','variable','threshold'];
+const wfAdvancedModules=[];
+wfAdvancedSystems.forEach((sys,si)=>wfAdvancedMechanisms.forEach((mechanism,mi)=>wfAdvancedProfiles.forEach((profile,pi)=>{
+ const id=si*500+mi*25+pi+1;
+ const sign=((si+mi+pi)%2===0)?1:-1;
+ const raw=(pi+1)*0.00000002;
+ wfAdvancedModules.push({id,system:sys[0],target:sys[1],mechanism,profile,sign,magnitude:raw,title:sys[0]+' · '+mechanism+' · '+profile});
+})));
+if(wfAdvancedModules.length!==10000)throw new Error('Advanced workshop must contain exactly 10,000 modules.');
+let wfAdvancedEnabled=new Set(),wfAdvancedSelected=1,wfAdvancedPage=0;
+try{wfAdvancedEnabled=new Set(JSON.parse(localStorage.getItem('wf_advanced_modules_v1')||'[]').filter(n=>Number.isInteger(n)&&n>=1&&n<=10000))}catch(e){}
+function wfAdvancedSave(){try{localStorage.setItem('wf_advanced_modules_v1',JSON.stringify([...wfAdvancedEnabled]))}catch(e){}}
+function wfAdvancedProgress(){const n=wfAdvancedEnabled.size;wfEl('wfAdvancedActive').textContent=n.toLocaleString()+' / 10,000 active';wfEl('wfAdvancedInactive').textContent=(10000-n).toLocaleString()+' inactive';wfEl('wfAdvancedMeter').style.width=(n/100)+'%';wfEl('wfAdvancedPageLabel').textContent='Page '+(wfAdvancedPage+1)+' / 100'}
+function wfAdvancedSelect(id){const m=wfAdvancedModules[id-1];if(!m)return;wfAdvancedSelected=id;wfEl('wfAdvancedDescription').textContent=m.title+'. This module applies a tiny '+m.profile+' '+m.mechanism+' modifier to the '+m.target+' simulation index. Multiple active modules are combined and capped to prevent runaway numerical changes.';wfEl('wfAdvancedMeta').textContent='MODULE '+String(id).padStart(5,'0')+' · '+m.system+' · target: '+m.target+' · signed influence: '+(m.sign*m.magnitude).toExponential(2);wfEl('wfAdvancedToggle').disabled=false;wfEl('wfAdvancedToggle').textContent=wfAdvancedEnabled.has(id)?'DISABLE MODULE':'ENABLE MODULE'}
+function wfAdvancedBreakdown(){const counts={};wfAdvancedEnabled.forEach(id=>{const m=wfAdvancedModules[id-1];counts[m.system]=(counts[m.system]||0)+1});wfEl('wfAdvancedBreakdown').textContent=Object.keys(counts).length?Object.entries(counts).map(([k,v])=>k+': '+v).join(' · '):'No advanced modules active.'}
+function wfAdvancedRender(){const q=(wfEl('wfAdvancedSearch').value||'').toLowerCase().trim(),d=wfEl('wfAdvancedDomain').value,st=wfEl('wfAdvancedStatus').value;const rows=wfAdvancedModules.filter(m=>(d==='all'||m.system===d)&&(st==='all'||(st==='active')===wfAdvancedEnabled.has(m.id))&&(!q||(m.title+' '+m.system+' '+m.mechanism+' '+m.profile+' '+m.target).toLowerCase().includes(q)));const pages=Math.max(1,Math.ceil(rows.length/100));wfAdvancedPage=Math.min(wfAdvancedPage,pages-1);const shown=rows.slice(wfAdvancedPage*100,wfAdvancedPage*100+100);wfEl('wfAdvancedResultCount').textContent='Showing '+shown.length.toLocaleString()+' of '+rows.length.toLocaleString()+' matching modules';wfEl('wfAdvancedList').innerHTML=shown.map(m=>'<button class="wfAdvancedEntry '+(wfAdvancedEnabled.has(m.id)?'wfAdvancedOn':'')+'" data-advanced-id="'+m.id+'"><span><b>'+String(m.id).padStart(5,'0')+' · '+m.title+'</b><small>'+m.system+' · '+m.target+'</small></span><em>'+(wfAdvancedEnabled.has(m.id)?'ACTIVE':'OFF')+'</em></button>').join('')||'<p class="wfMuted">No modules match those filters.</p>';wfEl('wfAdvancedList').querySelectorAll('[data-advanced-id]').forEach(b=>b.onclick=()=>wfAdvancedSelect(Number(b.dataset.advancedId)));wfAdvancedProgress();wfAdvancedBreakdown()}
+function wfAdvancedSet(id,on){if(on)wfAdvancedEnabled.add(id);else wfAdvancedEnabled.delete(id);wfAdvancedSave();wfAdvancedRender();wfAdvancedSelect(id)}
+wfEl('wfAdvancedSearch').oninput=()=>{wfAdvancedPage=0;wfAdvancedRender()};
+wfEl('wfAdvancedDomain').onchange=()=>{wfAdvancedPage=0;wfAdvancedRender()};
+wfEl('wfAdvancedStatus').onchange=()=>{wfAdvancedPage=0;wfAdvancedRender()};
+wfEl('wfAdvancedToggle').onclick=()=>wfAdvancedSet(wfAdvancedSelected,!wfAdvancedEnabled.has(wfAdvancedSelected));
+wfEl('wfAdvancedEnableAll').onclick=()=>{wfAdvancedEnabled=new Set(wfAdvancedModules.map(m=>m.id));wfAdvancedSave();wfAdvancedRender();wfLog('Enabled all 10,000 advanced modules. Their combined influence is bounded.')};
+wfEl('wfAdvancedDisableAll').onclick=()=>{wfAdvancedEnabled.clear();wfAdvancedSave();wfAdvancedRender();wfLog('Disabled all 10,000 advanced modules.')};
+wfEl('wfAdvancedReset').onclick=()=>{if(confirm('Disable all 10,000 advanced modules?')){wfAdvancedEnabled.clear();wfAdvancedSave();wfAdvancedRender();wfAdvancedSelect(1)}};
+wfEl('wfAdvancedNext').onclick=()=>wfAdvancedSelect(wfAdvancedSelected%10000+1);
+wfEl('wfAdvancedPrev').onclick=()=>{wfAdvancedPage=Math.max(0,wfAdvancedPage-1);wfAdvancedRender()};
+wfEl('wfAdvancedNextPage').onclick=()=>{wfAdvancedPage=Math.min(99,wfAdvancedPage+1);wfAdvancedRender()};
+wfAdvancedRender();wfAdvancedSelect(1);
+const wfAdvancedStepBase=stepOne;
+stepOne=function(){
+ wfAdvancedStepBase();
+ if(!wfAdvancedEnabled.size)return;
+ const sums=Object.create(null);
+ wfAdvancedEnabled.forEach(id=>{const m=wfAdvancedModules[id-1];sums[m.target]=(sums[m.target]||0)+m.sign*m.magnitude});
+ Object.entries(sums).forEach(([key,delta])=>{if(Number.isFinite(wf.sim[key])){const cap=key==='plantBiomass'||key==='decomposerBiomass'?5:100;wf.sim[key]=clamp(wf.sim[key]+clamp(delta,-.0005,.0005),0,cap)}});
+};
+const wfAdvancedOpenBase=wfOpenTab;wfOpenTab=function(tab,anchor){wfAdvancedOpenBase(tab,anchor);if(tab==='advanced')wfAdvancedRender()};
+const wfAdvancedCommandBase=wfCommand;wfCommand=function(raw){const low=String(raw||'').trim().toLowerCase();if(low==='open advanced modules'||low==='open 10000 features'){wfOpenTab('advanced');wfLog('Opened the 10,000-module advanced workshop.');return}if(low==='advanced module status'){wfLog(wfAdvancedEnabled.size.toLocaleString()+' of 10,000 advanced modules are active.');return}return wfAdvancedCommandBase(raw)};
 
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
