@@ -1692,6 +1692,82 @@ wf3DCanvas.addEventListener('pointerup',e=>{
  const status=wfEl('wf3DStatus');if(status)status.textContent='SELECTED REGION '+(wf.selectedRegion+1)+' · '+r.terrain.toUpperCase()+' · CLICK + ZOOM TO EXPLORE';
 });
 
+
+/* V5.4: true camera dive onto the selected planet surface.
+   Keep the real globe in view and use a curved, displaced terrain patch as the
+   close-range ground mesh; zoom is camera distance, not a map-panel zoom. */
+wf3DApplyCamera=function(){
+ if(!wf3DCamera)return;
+ const close=wf3DZoom<1.8;
+ if(wf3DHabitat)wf3DHabitat.visible=close;
+ if(wf3DAtmosphere)wf3DAtmosphere.visible=!close;
+ if(close){
+  const t=clamp((wf3DZoom-1.001)/(1.8-1.001),0,1);
+  const surfaceDistance=.012+Math.pow(t,1.65)*1.18;
+  wf3DCamera.position.set(0,0,1+surfaceDistance);
+  wf3DCamera.lookAt(0,0,1);
+ }else{
+  wf3DCamera.position.set(0,0,wf3DZoom);
+  wf3DCamera.lookAt(0,0,0);
+ }
+ wf3DCamera.up.set(0,1,0);
+ wf3DCamera.near=.0005;wf3DCamera.far=100;wf3DCamera.updateProjectionMatrix();
+ const status=wfEl('wf3DStatus');
+ if(status)status.textContent=close?'3D SURFACE FLIGHT · TERRAIN VIEW':'3D PLANET · ORBITAL VIEW';
+};
+wf3DSetZoom=function(v){
+ wf3DZoom=clamp(Number(v)||wf3DZoom,1.001,8);
+ wf3DApplyCamera();wf3DUpdateZoomLabel();
+};
+wf3DUpdateZoomLabel=function(){
+ const e=wfEl('wf3DZoomLabel');
+ if(e)e.textContent=wf3DZoom<1.8?'SURFACE '+((1.8-wf3DZoom)/.799*100).toFixed(0)+'%':wf3DZoom.toFixed(2)+'× ORBIT';
+};
+/* Replace the generic smooth cap with a curved, procedurally rugged surface
+   mesh. It remains attached to the selected location on the actual globe. */
+const wf3DOriginalBuild=wf3DBuild;
+wf3DBuild=function(){
+ wf3DOriginalBuild();
+ if(!wf3DHabitat)return;
+ const ground=wf3DHabitat.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry');
+ if(!ground)return;
+ const g=ground.geometry,p=g.attributes.position,cols=[];
+ const region=(wf.regions||[])[wf.selectedRegion]||{};
+ const base=new THREE.Color(wf3DColor(wfEl('wfMapLayer').value,region,0,0,0));
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),r2=x*x+y*y;
+  const sphereZ=Math.sqrt(Math.max(.002,1-Math.min(.998,r2)));
+  const broad=Math.sin(x*8.5+Math.cos(y*5))*Math.cos(y*7.2);
+  const ridges=Math.sin(x*19+y*11)*Math.cos(y*17-x*8);
+  const fine=Math.sin(x*43+y*31)*Math.cos(y*37-x*29);
+  const height=(broad*.012+ridges*.004+fine*.0018)*(region.terrain==='ocean'?.12:1);
+  p.setZ(i,sphereZ*1.003+height);
+  const shade=clamp(.78+broad*.13+ridges*.055+height*2,.52,1.18);
+  const c=base.clone().multiplyScalar(shade);
+  cols.push(c.r,c.g,c.b);
+ }
+ g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+ g.computeVertexNormals();
+ ground.material.vertexColors=true;ground.material.color.setHex(0xffffff);ground.material.needsUpdate=true;
+ wf3DApplyCamera();
+};
+/* A globe click now dives to the clicked surface instead of stopping at a
+   barely changed orbital zoom. */
+const wf3DOriginalPointerUp=wf3DCanvas.onpointerup;
+wf3DCanvas.addEventListener('dblclick',e=>{
+ e.preventDefault();
+ if(!wf3DRenderer||!wf3DMesh)return;
+ const rect=wf3DCanvas.getBoundingClientRect();
+ const mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+ const ray=new THREE.Raycaster();ray.setFromCamera(mouse,wf3DCamera);wf3DMesh.updateMatrixWorld(true);
+ const hit=ray.intersectObject(wf3DMesh,false)[0];if(!hit)return;
+ const local=wf3DMesh.worldToLocal(hit.point.clone()).normalize();
+ const q=new THREE.Quaternion().setFromUnitVectors(local,new THREE.Vector3(0,0,1));
+ const eu=new THREE.Euler().setFromQuaternion(q,'YXZ');wf3DYaw=eu.y;wf3DPitch=eu.x;
+ wf3DSetZoom(1.42);
+});
+wf3DSetZoom(wf3DZoom);
+
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
