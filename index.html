@@ -77,7 +77,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <header><b>WORLDFORGE V4 <span style="color:#e8b45f">/ SYSTEMS LAB</span></b><button id="wfClose" type="button">CLOSE</button></header>
 <nav class="wfTabs">
 <button data-wftab="aria" class="wfActive">ARIA</button><button data-wftab="species">SPECIES LAB</button><button data-wftab="experiments">TIMELINES</button><button data-wftab="planet">PLANET</button><button data-wftab="records">DATABASE</button>
-<button data-wftab="climate">CLIMATE</button><button data-wftab="ecosystem">ECOSYSTEM</button><button data-wftab="solar">SOLAR SYSTEM</button><button data-wftab="civilization">CIVILIZATION</button><button data-wftab="research">RESEARCH</button><button data-wftab="analytics">ANALYTICS</button><button data-wftab="map">SURFACE MAP</button><button data-wftab="genetics">GENETICS</button></nav>
+<button data-wftab="climate">CLIMATE</button><button data-wftab="ecosystem">ECOSYSTEM</button><button data-wftab="solar">SOLAR SYSTEM</button><button data-wftab="civilization">CIVILIZATION</button><button data-wftab="research">RESEARCH</button><button data-wftab="analytics">ANALYTICS</button><button data-wftab="map">SURFACE MAP</button><button data-wftab="genetics">GENETICS</button><button data-wftab="earth">EARTH SYSTEMS</button><button data-wftab="life">LIVING SYSTEMS</button><button data-wftab="species">SPECIES LAB</button></nav>
 <div class="wfPage wfShow" id="wfPage-aria">
 <div class="wfCard"><b>ARIA · SCIENTIST ASSISTANT</b><div class="wfMuted">Offline simulator assistant · can inspect and change supported in-game systems</div><div id="wfAriaStatus" style="margin-top:7px">Ready to analyse the current world.</div></div>
 <label for="wfCommand">Ask ARIA or issue a command</label><textarea id="wfCommand" placeholder="Examples: report, advance 1000, add water 5, create species Glassback, save, show family tree"></textarea>
@@ -116,6 +116,24 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfCard"><b>System notes</b><div class="wfMuted">Local browser saves are stored on this device. Cloud accounts and cross-device sync require a later Supabase connection.</div></div>
 </div>
 
+<div class="wfPage" id="wfPage-earth">
+<b>PLANETARY EARTH SYSTEMS</b><p class="wfMuted">Linked simplified models for atmosphere, water, carbon, nutrients, geology and seasonal climate. Values are indices, not laboratory-grade physical predictions.</p>
+<div class="wfCard"><b>Atmospheric composition</b><div id="wfAirReport" class="wfMuted">Loading...</div></div>
+<div class="wfCard"><b>Global cycles</b><div id="wfCycleReport" class="wfMuted">Loading...</div></div>
+<div class="wfCard"><b>Geological activity</b><div id="wfGeoReport" class="wfMuted">Loading...</div></div>
+<label>Volcanic activity adjustment</label><input id="wfVolcanoControl" type="range" min="0" max="100" value="30">
+<label>Carbon input adjustment</label><input id="wfCarbonControl" type="range" min="0" max="100" value="25">
+<button id="wfEarthApply" class="primary">APPLY ENVIRONMENTAL ADJUSTMENTS</button>
+</div>
+<div class="wfPage" id="wfPage-life">
+<b>BIOSPHERE & POPULATION DYNAMICS</b><p class="wfMuted">Track producers, consumers, decomposers, reproduction, carrying capacity and ecosystem stability. This is a simplified population model.</p>
+<div class="wfCard"><b>Biosphere inventory</b><div id="wfBioReport" class="wfMuted">Loading...</div></div>
+<div class="wfRow"><div><label>Primary productivity</label><input id="wfProductivity" type="range" min="0" max="200" value="100"></div><div><label>Ecological pressure</label><input id="wfPressure" type="range" min="0" max="200" value="100"></div></div>
+<button id="wfBioApply" class="primary">APPLY BIOSPHERE SETTINGS</button>
+<button id="wfBioSeed">INTRODUCE PRODUCER COMMUNITY</button>
+<button id="wfBioFungi">INTRODUCE DECOMPOSER COMMUNITY</button>
+<div class="wfCard"><b>Ecological warnings</b><div id="wfEcoWarnings" class="wfMuted">No assessment yet.</div></div>
+</div>
 <div class="wfPage" id="wfPage-map">
 <b>PLANET SURFACE & REGIONAL EDITOR</b><p class="wfMuted">Generated 12 × 8 abstract surface grid. Select a tile to inspect or edit terrain. This is a strategic map, not satellite imagery.</p>
 <div class="wfCard"><div id="wfMapGrid" style="display:grid;grid-template-columns:repeat(12,minmax(12px,1fr));gap:3px"></div><div class="wfMuted">Blue: ocean · green: vegetation · tan: dry · white: ice · grey: highlands</div></div>
@@ -307,14 +325,14 @@ $('waterImpact').oninput=()=> $('waterVal').textContent=$('waterImpact').value+'
 const wf={version:4,experiments:[],fossils:[],registry:[],ariaLog:[],lastSaved:null};
 const wfEl=id=>document.getElementById(id);
 function wfLog(message){wf.ariaLog.unshift('ARIA: '+message);wf.ariaLog=wf.ariaLog.slice(0,35);wfEl('wfAriaLog').textContent=wf.ariaLog.join('\n');wfEl('wfAriaStatus').textContent=message;}
-function wfSnapshot(){return JSON.parse(JSON.stringify({world,year,events,species:world.species||[],climate:wf.climate,bodies:wf.bodies,civilizations:wf.civilizations,fossils:wf.fossils,registry:wf.registry,journal:wf.journal,regions:wf.regions}));}
+function wfSnapshot(){return JSON.parse(JSON.stringify({world,year,events,species:world.species||[],climate:wf.climate,bodies:wf.bodies,civilizations:wf.civilizations,fossils:wf.fossils,registry:wf.registry,journal:wf.journal,regions:wf.regions,sim:wf.sim}));}
 function wfRender(){
  wfEl('wfPlanetName').textContent=world.name||'Unnamed';
  wfEl('wfPlanetSummary').textContent='Age '+year.toLocaleString()+' MYR · '+Math.round(world.temp||0)+' °C · '+(world.water||0).toFixed(1)+'% water · '+(world.species||[]).length+' known lineages';
  wfEl('wfRegistry').textContent=(world.species||[]).map(s=>s.name+' | '+s.body+' | '+s.role+' | population '+Number(s.pop||0).toLocaleString()+' | parent '+(s.parentId||'none')).join('\n')||'No recorded species.';
  wfEl('wfFossils').textContent=wf.fossils.map(x=>x.name+' · '+x.age+' MYR · '+x.note).join('\n')||'No fossil discoveries recorded yet.';
  wfEl('wfExperiments').innerHTML=wf.experiments.map((x,i)=>'<div class="wfCard"><b>'+String(i+1)+'. '+x.name.replace(/[&<>"]/g,'')+'</b><div class="wfMuted">'+x.year+' MYR · '+x.speciesCount+' lineages · '+x.temp+' °C · '+x.water+'% water</div><button data-wfrestore="'+i+'">RESTORE</button> <button data-wfcompare="'+i+'">COMPARE</button></div>').join('')||'<p class="wfMuted">No snapshots yet.</p>';
- wfEl('wfExperiments').querySelectorAll('[data-wfrestore]').forEach(b=>b.onclick=()=>{let x=wf.experiments[+b.dataset.wfrestore];if(confirm('Restore this snapshot? Current unsaved timeline changes will be replaced.')){Object.assign(world,JSON.parse(JSON.stringify(x.state.world)));year=x.state.year;events=JSON.parse(JSON.stringify(x.state.events));wf.climate=JSON.parse(JSON.stringify(x.state.climate||wf.climate));wf.bodies=JSON.parse(JSON.stringify(x.state.bodies||wf.bodies));wf.civilizations=JSON.parse(JSON.stringify(x.state.civilizations||[]));wf.fossils=JSON.parse(JSON.stringify(x.state.fossils||[]));wf.registry=JSON.parse(JSON.stringify(x.state.registry||[]));wf.journal=JSON.parse(JSON.stringify(x.state.journal||wf.journal));record('Timeline restored','Restored experiment snapshot: '+x.name);update();wfRender();wfLog('Restored timeline '+x.name+'.')}});
+ wfEl('wfExperiments').querySelectorAll('[data-wfrestore]').forEach(b=>b.onclick=()=>{let x=wf.experiments[+b.dataset.wfrestore];if(confirm('Restore this snapshot? Current unsaved timeline changes will be replaced.')){Object.assign(world,JSON.parse(JSON.stringify(x.state.world)));year=x.state.year;events=JSON.parse(JSON.stringify(x.state.events));wf.climate=JSON.parse(JSON.stringify(x.state.climate||wf.climate));wf.bodies=JSON.parse(JSON.stringify(x.state.bodies||wf.bodies));wf.civilizations=JSON.parse(JSON.stringify(x.state.civilizations||[]));wf.fossils=JSON.parse(JSON.stringify(x.state.fossils||[]));wf.registry=JSON.parse(JSON.stringify(x.state.registry||[]));wf.journal=JSON.parse(JSON.stringify(x.state.journal||wf.journal));wf.regions=JSON.parse(JSON.stringify(x.state.regions||wf.regions));wf.sim=JSON.parse(JSON.stringify(x.state.sim||wf.sim));record('Timeline restored','Restored experiment snapshot: '+x.name);update();wfRender();wfLog('Restored timeline '+x.name+'.')}});
  wfEl('wfExperiments').querySelectorAll('[data-wfcompare]').forEach(b=>b.onclick=()=>{let x=wf.experiments[+b.dataset.wfcompare];wfLog('Comparison — '+x.name+': snapshot at '+x.year+' MYR, '+x.speciesCount+' lineages, '+x.temp+' °C, '+x.water+'% water. Current: '+year+' MYR, '+world.species.length+' lineages, '+Math.round(world.temp)+' °C, '+world.water.toFixed(1)+'% water.')});
 }
 function wfIntroduce(name,body,diet,role,habitat,genes,parent){
@@ -325,10 +343,10 @@ function wfIntroduce(name,body,diet,role,habitat,genes,parent){
  record('Designed species introduced',name+' enters the biosphere as a '+habitat+' '+role+'.');
  update();wfRender();return {s,viability};
 }
-function wfSaveLocal(){const data={version:4,world,year,events,wf:{experiments:wf.experiments,fossils:wf.fossils,registry:wf.registry,climate:wf.climate,bodies:wf.bodies,civilizations:wf.civilizations,journal:wf.journal,regions:wf.regions}};localStorage.setItem('worldforge-v4-save',JSON.stringify(data));wf.lastSaved=new Date().toISOString();wfLog('World saved in this browser.');}
-function wfLoadLocal(){let raw=localStorage.getItem('worldforge-v4-save');if(!raw){wfLog('No WorldForge save was found in this browser.');return}let d=JSON.parse(raw);Object.assign(world,d.world);year=d.year||0;events=d.events||[];if(d.wf){wf.experiments=d.wf.experiments||[];wf.fossils=d.wf.fossils||[];wf.registry=d.wf.registry||[];wf.climate=d.wf.climate||wf.climate;wf.bodies=d.wf.bodies||wf.bodies;wf.civilizations=d.wf.civilizations||[];wf.journal=d.wf.journal||[];wf.regions=d.wf.regions||[]}running=false;update();wfRender();wfLog('Local world save loaded.');}
+function wfSaveLocal(){const data={version:4,world,year,events,wf:{experiments:wf.experiments,fossils:wf.fossils,registry:wf.registry,climate:wf.climate,bodies:wf.bodies,civilizations:wf.civilizations,journal:wf.journal,regions:wf.regions,sim:wf.sim}};localStorage.setItem('worldforge-v4-save',JSON.stringify(data));wf.lastSaved=new Date().toISOString();wfLog('World saved in this browser.');}
+function wfLoadLocal(){let raw=localStorage.getItem('worldforge-v4-save');if(!raw){wfLog('No WorldForge save was found in this browser.');return}let d=JSON.parse(raw);Object.assign(world,d.world);year=d.year||0;events=d.events||[];if(d.wf){wf.experiments=d.wf.experiments||[];wf.fossils=d.wf.fossils||[];wf.registry=d.wf.registry||[];wf.climate=d.wf.climate||wf.climate;wf.bodies=d.wf.bodies||wf.bodies;wf.civilizations=d.wf.civilizations||[];wf.journal=d.wf.journal||[];wf.regions=d.wf.regions||[];wf.sim=d.wf.sim||wf.sim}running=false;update();wfRender();wfLog('Local world save loaded.');}
 function wfExport(){const data={version:4,world,year,events,wf:{experiments:wf.experiments,fossils:wf.fossils,registry:wf.registry,climate:wf.climate,bodies:wf.bodies,civilizations:wf.civilizations,journal:wf.journal,regions:wf.regions}};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(world.name||'worldforge').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';a.click();URL.revokeObjectURL(a.href);wfLog('JSON export prepared.');}
-function wfImport(data){if(!data||!data.world||!Array.isArray(data.world.species))throw new Error('This file does not look like a WorldForge world save.');Object.assign(world,data.world);year=Number(data.year)||0;events=data.events||[];wf.experiments=data.wf?.experiments||[];wf.fossils=data.wf?.fossils||[];wf.registry=data.wf?.registry||[];wf.climate=data.wf?.climate||wf.climate;wf.bodies=data.wf?.bodies||wf.bodies;wf.civilizations=data.wf?.civilizations||[];wf.journal=data.wf?.journal||[];wf.regions=data.wf?.regions||[];running=false;update();wfRender();wfLog('World imported successfully.');}
+function wfImport(data){if(!data||!data.world||!Array.isArray(data.world.species))throw new Error('This file does not look like a WorldForge world save.');Object.assign(world,data.world);year=Number(data.year)||0;events=data.events||[];wf.experiments=data.wf?.experiments||[];wf.fossils=data.wf?.fossils||[];wf.registry=data.wf?.registry||[];wf.climate=data.wf?.climate||wf.climate;wf.bodies=data.wf?.bodies||wf.bodies;wf.civilizations=data.wf?.civilizations||[];wf.journal=data.wf?.journal||[];wf.regions=data.wf?.regions||[];wf.sim=data.wf?.sim||wf.sim;running=false;update();wfRender();wfLog('World imported successfully.');}
 function wfCommand(raw){
  const cmd=raw.trim(),low=cmd.toLowerCase();if(!cmd)return;
  if(low==='load aurelia'||low==='scenario aurelia'){create('AURELIA','rocky');world.star='erin';world.orbit=1;world.temp=900;world.water=0;world.atmos=.18;world.co2=82;world.heat=1;world.mag=0;world.oceans=false;record('Aurelia scenario begins','A dry, volcanic young world orbits Erin, a star whose brightness rises by 14% per billion simulated years.');update();wfRender();wfLog('Aurelia scenario loaded. Erin brightens by 14% per billion simulated years. Add an icy impactor and explore the emergence of life.');return}\n if(low==='help'||low==='commands'){wfLog('Commands: report · advance [years] · add water [amount] · add co2 [amount] · create species [name] · save · load · family tree · experiment info');return}
@@ -502,6 +520,84 @@ wfEl('wfGeneSplit').onclick=()=>{
 wfEl('wfGeneSelection').onclick=()=>{let n=0;(world.species||[]).forEach(sp=>{const tolerance=(sp.genes||{}).tolerance||.5;const fit=clamp(1-Math.abs(world.temp-20)/120,0,1)*(.4+tolerance*.6)*(world.water>10?1:.65);sp.fitness=fit;sp.adaptations=(sp.adaptations||0)+(fit>.45?1:0);sp.pop=Math.max(0,Math.round((sp.pop||0)*(.88+fit*.22)));n++});record('Selection pressure applied','A simplified habitat-fitness pass affected '+n+' lineages.');update();wfGeneRender();wfLog('Selection pressure applied to '+n+' lineages.')};
 const wfRenderV43=wfRender;
 wfRender=function(){wfRenderV43();if(wfEl('wfMapGrid'))wfMapRender();if(wfEl('wfGeneSpecies'))wfGeneRender()};
+
+
+/* V5.0: coupled geochemistry, climate, biosphere and population dynamics */
+wf.sim=wf.sim||{oxygen:0.02,nitrogen:78,carbon:18,phosphorus:35,soil:22,productivity:1,pressure:1,volcanism:30,carbonInput:25,weathering:12,erosion:4,runoff:20,groundwater:25,deepOcean:20,iceVolume:0,albedo:30,storminess:15,plantBiomass:1,decomposerBiomass:.1,ecosystemStability:50,lastAssessment:0};
+function wfSimInit(){const q=wf.sim;if(!Number.isFinite(q.oxygen))q.oxygen=world.oxygen||.02;if(!Number.isFinite(q.carbon))q.carbon=world.co2||18;if(!Number.isFinite(q.nitrogen))q.nitrogen=78;}
+function wfAirText(){const q=wf.sim;return 'Nitrogen index: '+q.nitrogen.toFixed(1)+'%\nOxygen index: '+q.oxygen.toFixed(2)+'%\nCarbon dioxide index: '+q.carbon.toFixed(2)+'\nWater vapour index: '+(wf.climate.cloud*.12).toFixed(1)+'\nAtmospheric pressure: '+world.atmos.toFixed(2)+' atm\nGreenhouse influence: '+(q.carbon*.025+world.atmos*.12).toFixed(2)+' (relative index)'}
+function wfCycleText(){const q=wf.sim;return 'Carbon storage: '+q.carbon.toFixed(1)+' · soil organic matter: '+q.soil.toFixed(1)+'\nPhosphorus availability: '+q.phosphorus.toFixed(1)+' · nutrient runoff: '+q.runoff.toFixed(1)+'\nGroundwater reserve: '+q.groundwater.toFixed(1)+' · deep ocean reservoir: '+q.deepOcean.toFixed(1)+'\nWeathering: '+q.weathering.toFixed(1)+' · erosion: '+q.erosion.toFixed(1)+' · ice volume: '+q.iceVolume.toFixed(1)}
+function wfGeoText(){const q=wf.sim;return 'Crust: '+Math.round(world.crust*100)+'% developed\nTectonic activity: '+Math.round(world.tectonics*100)+'%\nVolcanism: '+q.volcanism+'/100\nMagnetic field index: '+Math.round(world.mag*100)+'%\nSurface albedo: '+q.albedo+'/100 · storminess: '+q.storminess+'/100'}
+function wfBiosphereText(){
+ const all=world.species||[],producers=all.filter(x=>/producer|plant|algae|photosynth/i.test((x.role||'')+' '+(x.diet||''))),decomp=all.filter(x=>/decomposer|fung|detrit/i.test((x.role||'')+' '+(x.diet||''))),consumers=all.filter(x=>!producers.includes(x)&&!decomp.includes(x));
+ return 'Known lineages: '+all.length+'\nProducers: '+producers.length+' · consumers: '+consumers.length+' · decomposers: '+decomp.length+'\nTotal represented population: '+all.reduce((a,x)=>a+(x.pop||0),0).toLocaleString()+'\nPlant biomass index: '+wf.sim.plantBiomass.toFixed(2)+' · decomposer biomass: '+wf.sim.decomposerBiomass.toFixed(2)+'\nEcosystem stability: '+Math.round(wf.sim.ecosystemStability)+'/100';
+}
+function wfEcoAssessment(){
+ const q=wf.sim,all=world.species||[],warnings=[];
+ if(world.water<3)warnings.push('Severe surface-water limitation may constrain most surface ecosystems.');
+ if(world.temp>50||world.temp< -25)warnings.push('Extreme mean temperature limits many familiar biological strategies.');
+ if(q.plantBiomass<.25)warnings.push('Low producer biomass may reduce food availability for consumers.');
+ if(!all.some(x=>/producer|plant|algae|photosynth/i.test((x.role||'')+' '+(x.diet||''))))warnings.push('No recognized producer lineage is present; the food web may lack a primary energy source.');
+ if(!all.some(x=>/decomposer|fung|detrit/i.test((x.role||'')+' '+(x.diet||''))))warnings.push('No recognized decomposer lineage is present; nutrient recycling is under-represented.');
+ if(all.length>0&&all.every(x=>(x.pop||0)<10))warnings.push('Most represented populations are very small and vulnerable to random extinction.');
+ return warnings.length?warnings.map(x=>'• '+x).join('\n'):'No major warning detected by the simplified ecosystem checks.';
+}
+function wfSimRender(){
+ wfSimInit();
+ if(wfEl('wfAirReport'))wfEl('wfAirReport').textContent=wfAirText();
+ if(wfEl('wfCycleReport'))wfEl('wfCycleReport').textContent=wfCycleText();
+ if(wfEl('wfGeoReport'))wfEl('wfGeoReport').textContent=wfGeoText();
+ if(wfEl('wfBioReport'))wfEl('wfBioReport').textContent=wfBiosphereText();
+ if(wfEl('wfEcoWarnings'))wfEl('wfEcoWarnings').textContent=wfEcoAssessment();
+}
+wfEl('wfEarthApply').onclick=()=>{wf.sim.volcanism=+wfEl('wfVolcanoControl').value;wf.sim.carbonInput=+wfEl('wfCarbonControl').value;record('Earth-system parameters adjusted','Volcanic gas input and carbon input indices were changed.');wfSimRender();wfLog('Environmental cycle parameters updated.')};
+wfEl('wfBioApply').onclick=()=>{wf.sim.productivity=+wfEl('wfProductivity').value/100;wf.sim.pressure=+wfEl('wfPressure').value/100;record('Biosphere parameters adjusted','Primary productivity and ecological pressure were changed.');wfSimRender();wfLog('Biosphere parameters updated.')};
+wfEl('wfBioSeed').onclick=()=>{const g={size:.3,speed:.2,metabolism:.35,defence:.2,reproduction:.8,tolerance:.7};const r=wfIntroduce('Foundational photosynthetic community','rooted or floating colony','photosynthesis','producer','aquatic or moist land',g,null);wf.sim.plantBiomass=Math.max(wf.sim.plantBiomass,.5);wfLog('Introduced a simple producer community: '+r.s.name+'.')};
+wfEl('wfBioFungi').onclick=()=>{const g={size:.2,speed:.1,metabolism:.5,defence:.2,reproduction:.75,tolerance:.85};const r=wfIntroduce('Nutrient recycler community','filamentous network','detritus','decomposer','soil and sediment',g,null);wf.sim.decomposerBiomass=Math.max(wf.sim.decomposerBiomass,.3);wfLog('Introduced decomposer community: '+r.s.name+'.')};
+const wfStepV50=stepOne;
+stepOne=function(){
+ wfStepV50();
+ const q=wf.sim;wfSimInit();
+ const producers=(world.species||[]).filter(x=>/producer|plant|algae|photosynth/i.test((x.role||'')+' '+(x.diet||'')));
+ const decomposers=(world.species||[]).filter(x=>/decomposer|fung|detrit/i.test((x.role||'')+' '+(x.diet||'')));
+ const consumers=(world.species||[]).filter(x=>!producers.includes(x)&&!decomposers.includes(x));
+ const tempSuit=clamp(1-Math.abs(world.temp-22)/95,0,1),waterSuit=clamp(world.water/35,0,1);
+ const lightSuit=clamp((wf.climate.cloud<95?1-wf.climate.cloud/180:.35),.08,1);
+ const prodRate=q.productivity*tempSuit*waterSuit*lightSuit;
+ q.plantBiomass=clamp(q.plantBiomass+(producers.length?prodRate*.0008:-.0004)-consumers.length*.000025,0,5);
+ q.decomposerBiomass=clamp(q.decomposerBiomass+(decomposers.length?.0007:-.00015)+(consumers.length*.00001),0,3);
+ q.soil=clamp(q.soil+q.decomposerBiomass*.0004-q.runoff*.000015,0,100);
+ q.phosphorus=clamp(q.phosphorus+world.volcanism*.00015-q.plantBiomass*.00012-q.runoff*.0001,0,100);
+ q.runoff=clamp(wf.climate.rain*.45+world.water*.12-q.albedo*.04,0,100);
+ q.weathering=clamp(world.tectonics*65+wf.climate.rain*.2,0,100);
+ q.erosion=clamp(q.runoff*.28+wf.climate.wind*.2,0,100);
+ q.groundwater=clamp(q.groundwater+(wf.climate.rain-q.groundwater*.35)*.0004,0,100);
+ q.deepOcean=clamp(q.deepOcean+(world.oceans?world.water*.0001:-.0002),0,100);
+ q.iceVolume=clamp(q.iceVolume+(world.temp<0?.001:-.001),0,100);
+ q.albedo=clamp(25+q.iceVolume*.5+(world.water<3?12:0),0,100);
+ q.storminess=clamp(wf.climate.wind*.55+Math.abs(world.temp-15)*.35,0,100);
+ const carbonRelease=world.volcanism*.0003+q.carbonInput*.00002;
+ const carbonUptake=producers.length?q.plantBiomass*.00025:0;
+ q.carbon=clamp(q.carbon+carbonRelease-carbonUptake,0,100);
+ q.oxygen=clamp(q.oxygen+(producers.length?q.plantBiomass*.00012:0)-(consumers.length+decomposers.length)*.000015,0,100);
+ world.co2=q.carbon;world.oxygen=q.oxygen;
+ world.temp+=(q.carbon*.000035-q.albedo*.000012);
+ if(year%10===0){
+  const carrying= Math.max(15,Math.round((q.plantBiomass*1200+q.soil*3)*q.pressure));
+  producers.forEach(sp=>{const growth=clamp(.015+prodRate*.025-sp.pop/Math.max(1,carrying)*.02,-.08,.04);sp.pop=Math.max(0,Math.round(sp.pop*(1+growth)));});
+  consumers.forEach(sp=>{
+   const prey=(world.species||[]).filter(x=>x!==sp&&((sp.diet||'').includes('carnivore')||sp.role==='predator' ? x.role==='herbivore'||x.role==='producer' : x.role==='producer'));
+   const foodFactor=prey.length?clamp(prey.reduce((a,x)=>a+x.pop,0)/(sp.pop*5+1),0,1):.45;
+   const growth=clamp((foodFactor-.48)*.035+(sp.genes?.reproduction||.5)*.008-q.pressure*.004,-.09,.035);
+   sp.pop=Math.max(0,Math.round(sp.pop*(1+growth)));
+  });
+  decomposers.forEach(sp=>{sp.pop=Math.max(0,Math.round(sp.pop*(1+clamp((q.soil/100-.25)*.025,-.025,.02))))});
+  q.ecosystemStability=clamp(50+producers.length*5+decomposers.length*4-Math.abs(consumers.length-producers.length*2)*2-(world.temp>50||world.temp< -25?20:0),0,100);
+ }
+ if(year%1000===0)wf.journal.push({type:'Observed',title:'Long-term Earth-system assessment',year,text:'Carbon '+q.carbon.toFixed(1)+', oxygen '+q.oxygen.toFixed(2)+', soil '+q.soil.toFixed(1)+', ecosystem stability '+Math.round(q.ecosystemStability)+'.'});
+};
+const wfRenderV50=wfRender;
+wfRender=function(){wfRenderV50();wfSimRender()};
 
 wfLog('WorldForge V4 online. Existing V3 simulator preserved; new systems are layered on top.');
 
