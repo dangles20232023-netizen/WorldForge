@@ -30,6 +30,15 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 #wfDock .wfAtlasGrid button.wfRegionSelected{outline:2px solid #fff;outline-offset:1px;z-index:1}
 #wfDock .wfAtlasLegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 #wfDock .wfAtlasLegend span{font-size:8px;color:#b9c6d7;padding:3px 5px;background:#0a1421;border:1px solid #293b52}
+#wfDock .wfZoomBar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}
+#wfDock .wfZoomBar button{flex:1;font-size:8px}
+#wfDock .wfZoomBar button:disabled{opacity:.35;cursor:not-allowed}
+#wfDock #wfMapZoomLabel{font-size:8px;color:#e8b45f;text-align:center;min-width:76px}
+#wfDock .wfAtlasOrganisms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#wfDock .wfAtlasOrganisms button{min-height:70px;text-transform:none;text-align:left;line-height:1.5;background:#0b1828}
+#wfDock .wfAtlasOrganisms button.wfRegionSelected{border:2px solid #e8b45f}
+#wfDock .wfAtlasOrganisms .wfCreatureGlyph{display:block;text-align:center;font-size:21px;color:#a9d6c4}
+
 
 #wfToggle{position:fixed;right:14px;bottom:78px;z-index:51;background:#dca44f;color:#17120a;border:0;border-radius:22px;padding:10px 14px;font-weight:bold}
 @media(max-width:700px){#wfDock{top:50px;right:6px;width:calc(100vw - 12px);max-height:calc(100vh - 110px)}}
@@ -148,7 +157,9 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <b>PLANETARY ATLAS</b><p class="wfMuted">Explore the generated 12 × 8 planetary surface. Switch scientific layers, select any region, and inspect its local conditions. Map values are simplified estimates, not satellite measurements.</p>
 <div class="wfCard">
  <div class="wfAtlasTools"><div><label for="wfMapLayer">MAP LAYER</label><select id="wfMapLayer"><option value="biome">Biomes / terrain</option><option value="habitability">Habitability</option><option value="topography">Topography / elevation</option><option value="temperature">Surface temperature</option><option value="water">Water & moisture</option><option value="life">Life / biomass</option><option value="geology">Geological activity</option></select></div><div class="wfAtlasReadout" id="wfMapScale">BIOME MAP · TERRAIN TYPES</div></div>
- <div id="wfMapGrid" class="wfAtlasGrid"></div><div class="wfAtlasLegend" id="wfMapLegend"><span>Ocean</span><span>Vegetation</span><span>Dry land</span><span>Ice / highlands</span></div>
+ <div class="wfZoomBar"><button id="wfMapZoomOut" disabled>− ZOOM OUT</button><span id="wfMapZoomLabel">PLANET VIEW</span><button id="wfMapZoomIn">+ ZOOM IN</button></div>
+ <div id="wfMapGrid" class="wfAtlasGrid"></div>
+ <div id="wfMapOrganisms" class="wfAtlasOrganisms" style="display:none"></div><div class="wfAtlasLegend" id="wfMapLegend"><span>Ocean</span><span>Vegetation</span><span>Dry land</span><span>Ice / highlands</span></div>
  <div class="wfMuted" style="margin-top:7px">Select a tile to inspect it. Each tile represents one broad region, not a precise geographic coordinate.</div>
 </div>
 <div class="wfCard"><b>REGIONAL SCAN</b><div id="wfRegionInfo" class="wfMuted">Select a map tile to scan its conditions.</div></div>
@@ -174,7 +185,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <label>Select lineage</label><select id="wfEcoSpecies"></select>
 <div class="wfRow"><div><label>Population adjustment</label><input id="wfPopulation" type="number" min="1" value="100"></div><div><label>Behaviour focus</label><select id="wfBehaviour"><option>foraging</option><option>avoidance</option><option>exploration</option><option>cooperation</option><option>territoriality</option></select></div></div>
 <button id="wfPopulationAdd">ADD POPULATION</button><button id="wfPopulationRemove">REMOVE POPULATION</button>
-<button id="wfEvolve">TRIGGER VARIATION EVENT</button><button id="wfRemoveSpecies">REMOVE LINEAGE</button>
+<button id="wfEvolve">TRIGGER VARIATION EVENT</button><button id="wfRemoveSpecies">REMOVE LINEAGE</button><button id="wfTrackSpecies" class="primary">TRACK SELECTED LINEAGE ON ATLAS</button>
 <div class="wfCard"><b>Food-web overview</b><div id="wfEcoWeb" class="wfLog"></div></div>
 <div class="wfCard"><b>Individual behaviour model</b><div id="wfAnimalAI" class="wfLog"></div></div>
 </div>
@@ -522,16 +533,56 @@ function wfLayerColor(r,layer){
  if(layer==='geology')return v<20?'#34465b':v<45?'#6b665d':v<70?'#b17845':'#e06b43';
  return v<20?'#a84c45':v<40?'#d18b4d':v<60?'#c6bd69':v<80?'#75ad78':'#39b9a0';
 }
+let wfMapZoom=0,wfMapSubregion=0,wfTrackedSpeciesId=null,wfSelectedAgent=0;
+function wfSubregionData(index){
+ const parent=wf.regions[wf.selectedRegion]||wf.regions[0],n=index+1;
+ const wave=Math.sin((wf.selectedRegion+3)*19+n*7.13),wave2=Math.cos((wf.selectedRegion+5)*11+n*3.7);
+ const terrainOptions=['coast','forest','grassland','desert','tundra','mountain','ocean'];
+ let terrain=parent.terrain;
+ if(terrain==='ocean')terrain=wave>.35?'coast':'ocean';
+ else if(terrain==='ice')terrain=wave>.45?'tundra':'ice';
+ else if(terrain==='mountain')terrain=wave>.55?'grassland':'mountain';
+ else if(Math.abs(wave)>.7)terrain=terrainOptions[(index+wf.selectedRegion)%terrainOptions.length];
+ const elevation=clamp(parent.elevation+Math.round(wave*24),-100,100),moisture=clamp(parent.moisture+Math.round(wave2*28),0,100);
+ return {id:index,terrain,elevation,moisture,biomass:clamp(parent.biomass+wave2*.18,0,1)};
+}
+function wfMapZoomSet(level){
+ wfMapZoom=clamp(level,0,2);wfEl('wfMapZoomOut').disabled=wfMapZoom===0;wfEl('wfMapZoomIn').disabled=wfMapZoom===2;
+ wfEl('wfMapZoomLabel').textContent=['PLANET VIEW','REGIONAL VIEW','ORGANISM VIEW'][wfMapZoom];
+ wfEl('wfMapOrganisms').style.display=wfMapZoom===2?'grid':'none';wfEl('wfMapGrid').style.display=wfMapZoom===2?'none':'grid';
+ wfMapRender();
+}
 function wfMapRender(){
  wfTerrainSeed();const root=wfEl('wfMapGrid');if(!root)return;
  const layer=wfEl('wfMapLayer')?.value||'biome';
  const labels={biome:'BIOME MAP · TERRAIN TYPES',habitability:'HABITABILITY · LOW → HIGH',topography:'ELEVATION · LOW → HIGH',temperature:'SURFACE TEMPERATURE · COLD → HOT',water:'WATER / MOISTURE · DRY → WET',life:'BIOMASS · LOW → HIGH',geology:'GEOLOGICAL ACTIVITY · LOW → HIGH'};
- wfEl('wfMapScale').textContent=labels[layer];
+ wfEl('wfMapScale').textContent=wfMapZoom===2?'SELECTED LINEAGE · REPRESENTATIVE INDIVIDUALS':labels[layer];
  const legends={biome:['Ocean','Vegetation','Dry land','Ice / highlands'],habitability:['Low','Moderate','High','Very high'],topography:['Lowlands','Rolling','Highlands','Peaks'],temperature:['Cold','Cool','Warm','Hot'],water:['Dry','Moist','Wet','Saturated'],life:['Sparse','Developing','Abundant','Dense'],geology:['Quiet','Active','Strong','Extreme']};
- wfEl('wfMapLegend').innerHTML=legends[layer].map((x,i)=>'<span>'+x+'</span>').join('');
- root.innerHTML=wf.regions.map(r=>{const m=wfRegionMetrics(r);return '<button data-region="'+r.id+'" class="'+(r.id===wf.selectedRegion?'wfRegionSelected':'')+'" title="Region '+(r.id+1)+' · '+r.terrain+' · habitability '+Math.round(m.habit)+'% · '+Math.round(m.temp)+' °C" aria-label="Select region '+(r.id+1)+'" style="background:'+wfLayerColor(r,layer)+'"></button>'}).join('');
- root.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{wf.selectedRegion=+b.dataset.region;wfRegionLoad()});
- const r=wf.regions[wf.selectedRegion];if(r){const m=wfRegionMetrics(r);wfEl('wfRegionInfo').textContent='REGION '+(r.id+1)+' · '+r.terrain.toUpperCase()+'\nElevation: '+r.elevation+' relative units · Surface temperature: '+Math.round(m.temp)+' °C\nHabitability index: '+Math.round(m.habit)+'% · Moisture: '+Math.round(m.wet)+'%\nBiomass index: '+Math.round(m.life)+'% · Geological activity: '+Math.round(m.geology)+'%';}
+ wfEl('wfMapLegend').innerHTML=legends[layer].map(x=>'<span>'+x+'</span>').join('');
+ const tracked=(world.species||[]).find(x=>x.id===wfTrackedSpeciesId)||(world.species||[])[0];
+ if(wfMapZoom===2){
+  const host=wfEl('wfMapOrganisms'),agents=tracked?.agents||[];
+  if(!tracked){host.innerHTML='<div class="wfMuted">No lineage is selected. Open ECOSYSTEM, choose a lineage, then press TRACK SELECTED LINEAGE ON ATLAS.</div>';wfEl('wfRegionInfo').textContent='No selected lineage.';return}
+  if(wfSelectedAgent>=agents.length)wfSelectedAgent=0;
+  host.innerHTML=agents.map((a,i)=>'<button data-agent="'+i+'" class="'+(i===wfSelectedAgent?'wfRegionSelected':'')+'"><span class="wfCreatureGlyph">'+(tracked.body&&/crawler|worm/i.test(tracked.body)?'〰':tracked.body&&/swim|fin/i.test(tracked.body)?'◉':tracked.body&&/colony|reef/i.test(tracked.body)?'✣':'◆')+'</span>Individual '+(i+1)+'<br><span style="color:#91a0b4">Energy '+Math.round((a.energy||0)*100)+'%</span></button>').join('');
+  host.querySelectorAll('[data-agent]').forEach(b=>b.onclick=()=>{wfSelectedAgent=+b.dataset.agent;wfMapRender()});
+  const a=agents[wfSelectedAgent]||{},avg=k=>agents.length?agents.reduce((n,x)=>n+(Number(x[k])||0),0)/agents.length:0;
+  wfEl('wfRegionInfo').textContent='LINEAGE: '+tracked.name+'\nINDIVIDUAL: '+(wfSelectedAgent+1)+' OF '+agents.length+' REPRESENTATIVE ORGANISMS\nBody plan: '+(tracked.body||'unspecified')+' · Role: '+(tracked.role||'unknown')+'\nEnergy: '+Number(a.energy||0).toFixed(2)+' · Health: '+Number(a.health||0).toFixed(2)+' · Age: '+Number(a.age||0).toFixed(1)+'\nPosition in region: '+Number(a.x||0).toFixed(2)+', '+Number(a.y||0).toFixed(2)+'\nLineage population estimate: '+Number(tracked.pop||0).toLocaleString()+'\nAverage energy across individuals: '+avg('energy').toFixed(2);
+  return;
+ }
+ const entries=wfMapZoom===0?wf.regions:wf.regions.map((r,i)=>i===wf.selectedRegion?null:null).filter(Boolean);
+ if(wfMapZoom===0){
+  root.style.gridTemplateColumns='repeat(12,minmax(0,1fr))';
+  root.innerHTML=wf.regions.map(r=>{const m=wfRegionMetrics(r);return '<button data-region="'+r.id+'" class="'+(r.id===wf.selectedRegion?'wfRegionSelected':'')+'" title="Region '+(r.id+1)+' · '+r.terrain+' · habitability '+Math.round(m.habit)+'% · '+Math.round(m.temp)+' °C" aria-label="Select region '+(r.id+1)+'" style="background:'+wfLayerColor(r,layer)+'"></button>'}).join('');
+  root.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{wf.selectedRegion=+b.dataset.region;wfRegionLoad()});
+ }else{
+  root.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
+  const subs=Array.from({length:64},(_,i)=>wfSubregionData(i));
+  root.innerHTML=subs.map(r=>{const m=wfRegionMetrics(r);return '<button data-subregion="'+r.id+'" class="'+(r.id===wfMapSubregion?'wfRegionSelected':'')+'" title="Local area '+(r.id+1)+' · '+r.terrain+' · habitability '+Math.round(m.habit)+'%" style="background:'+wfLayerColor(r,layer)+'"></button>'}).join('');
+  root.querySelectorAll('[data-subregion]').forEach(b=>b.onclick=()=>{wfMapSubregion=+b.dataset.subregion;const r=wfSubregionData(wfMapSubregion),m=wfRegionMetrics(r);wfEl('wfRegionInfo').textContent='LOCAL AREA '+(r.id+1)+' IN REGION '+(wf.selectedRegion+1)+' · '+r.terrain.toUpperCase()+'\nElevation: '+r.elevation+' · Temperature: '+Math.round(m.temp)+' °C\nHabitability: '+Math.round(m.habit)+'% · Moisture: '+r.moisture+'% · Biomass: '+Math.round(m.life)+'%';wfMapRender()});
+ }
+ const r=wfMapZoom===0?wf.regions[wf.selectedRegion]:wfSubregionData(wfMapSubregion),m=wfRegionMetrics(r);
+ wfEl('wfRegionInfo').textContent=(wfMapZoom===0?'REGION ':'LOCAL AREA ')+(r.id+1)+' · '+r.terrain.toUpperCase()+'\nElevation: '+r.elevation+' relative units · Surface temperature: '+Math.round(m.temp)+' °C\nHabitability index: '+Math.round(m.habit)+'% · Moisture: '+Math.round(m.wet)+'%\nBiomass index: '+Math.round(m.life)+'% · Geological activity: '+Math.round(m.geology)+'%';
 }
 function wfRegionLoad(){const r=wf.regions[wf.selectedRegion];if(!r)return;wfEl('wfRegionTerrain').value=r.terrain;wfEl('wfRegionElevation').value=r.elevation;wfEl('wfRegionMoisture').value=r.moisture;wfMapRender()}
 function wfGeneRender(){
@@ -542,6 +593,9 @@ function wfGeneRender(){
  wfEl('wfGeneReport').textContent=sp?'Lineage: '+sp.name+'\nParent: '+(sp.parentId||'founder')+'\nMutation count: '+(sp.mutation||0)+'\nAdaptation: '+(sp.adaptations||0)+'\nFitness: '+Number(sp.fitness||0).toFixed(3)+'\n'+Object.entries(sp.genes||{}).map(([k,v])=>k+': '+Number(v).toFixed(2)).join('\n'):'No lineages available.';
 }
 wfEl('wfMapLayer').onchange=wfMapRender;
+wfEl('wfMapZoomIn').onclick=()=>wfMapZoomSet(wfMapZoom+1);
+wfEl('wfMapZoomOut').onclick=()=>wfMapZoomSet(wfMapZoom-1);
+wfEl('wfTrackSpecies').onclick=()=>{const sp=world.species.find(x=>x.id===wfEl('wfEcoSpecies').value);if(!sp){wfLog('Choose a lineage first.');return}wfTrackedSpeciesId=sp.id;wfSelectedAgent=0;document.querySelector('[data-wftab="map"]').click();wfMapZoomSet(1);wfLog('Tracking '+sp.name+' on the Planetary Atlas. Zoom in again to inspect its representative individuals.')};
 wfEl('wfRegionApply').onclick=()=>{wfTerrainSeed();const r=wf.regions[wf.selectedRegion];r.terrain=wfEl('wfRegionTerrain').value;r.elevation=+wfEl('wfRegionElevation').value;r.moisture=+wfEl('wfRegionMoisture').value;r.biomass=clamp(r.moisture/100,0,1);record('Regional terrain edited','Region '+r.id+' changed to '+r.terrain+'.');wfMapRender();wfLog('Edited region '+r.id+'.')};
 wfEl('wfRegionRandom').onclick=()=>{wf.regions=[];wfTerrainSeed();wfMapRender();record('Surface generation','A new abstract regional terrain map was generated.');wfLog('Generated a new surface map.')};
 wfEl('wfGeneSpecies').onchange=wfGeneRender;
