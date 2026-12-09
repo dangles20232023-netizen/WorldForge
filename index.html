@@ -1579,6 +1579,119 @@ wfOpenTab=function(tab,anchor){wfEventOpenBase(tab,anchor);if(tab==='events')wfE
 wfEl('wfEventFrequency').addEventListener('change',wfEventRender);
 wfEventRender();
 
+
+/* V5.13: deep terrain atlas and reliable 3D surface navigation. */
+let wfMapDetailPath=[],wfMapDetailSelected=0;
+function wfDetailTerrain(path){
+ let parent=wf.regions[wf.selectedRegion]||wf.regions[0]||{terrain:'grassland',elevation:0,moisture:40,biomass:0};
+ for(let depth=0;depth<=path.length;depth++){
+  const idx=path[depth],seed=wf.selectedRegion*7919+(path.slice(0,depth+1).reduce((a,v,i)=>a+(v+1)*(i+3)*97,0));
+  const h=(n)=>{const x=Math.sin(seed*12.9898+n*78.233)*43758.5453;return x-Math.floor(x)};
+  const terrains=['ocean','coast','forest','grassland','desert','tundra','mountain','ice'];
+  let terrain=parent.terrain||'grassland';
+  const choice=h(1);
+  if(terrain==='ocean')terrain=choice<.52?'ocean':choice<.72?'coast':choice<.86?'mountain':'ice';
+  else if(terrain==='ice')terrain=choice<.62?'ice':choice<.82?'tundra':'mountain';
+  else if(terrain==='mountain')terrain=choice<.48?'mountain':choice<.72?'grassland':choice<.86?'tundra':'forest';
+  else terrain=terrains[Math.floor(h(2)*terrains.length)];
+  const elevation=clamp(Number(parent.elevation||0)+Math.round((h(3)-.48)*52),-100,100);
+  const moisture=clamp(Number(parent.moisture||40)+Math.round((h(4)-.5)*42),0,100);
+  parent={id:idx,terrain,elevation,moisture,biomass:clamp(Number(parent.biomass||0)+(h(5)-.5)*.18,0,1),detailPath:path.slice(0,depth+1)};
+ }
+ return parent;
+}
+function wfMapDetailInfo(r,level){
+ const m=wfRegionMetrics(r);
+ const path=wfMapDetailPath.map((v,i)=>' '+(i+1)+':'+(v+1)).join('');
+ wfEl('wfRegionInfo').textContent='TERRAIN LOCATION · ZOOM LEVEL '+level+'\nRegion '+(wf.selectedRegion+1)+' · '+r.terrain.toUpperCase()+'\nElevation: '+r.elevation+' relative units · Surface temperature: '+Math.round(m.temp)+' °C\nHabitability: '+Math.round(m.habit)+'% · Moisture: '+Math.round(m.wet)+'%\nBiomass index: '+Math.round(m.life)+'% · Geological activity: '+Math.round(m.geology)+'%\nNested map address:'+path+' · '+(m.life>8?'Biomass estimate present':'No meaningful biomass detected; terrain remains available to inspect.');
+}
+wfMapZoomSet=function(level){
+ const next=clamp(Math.round(level),0,8);
+ if(next>wfMapZoom){
+  if(wfMapZoom===0)wfMapDetailPath=[];
+  else wfMapDetailPath.push(wfMapDetailSelected);
+  wfMapDetailSelected=0;
+ }else if(next<wfMapZoom){
+  if(next===0)wfMapDetailPath=[];
+  else wfMapDetailPath.pop();
+  wfMapDetailSelected=0;
+ }
+ wfMapZoom=next;
+ wfEl('wfMapZoomOut').disabled=next===0;
+ wfEl('wfMapZoomIn').disabled=next===8;
+ wfEl('wfMapZoomLabel').textContent=next===0?'PLANET VIEW':next===1?'REGIONAL VIEW':next===8?'TERRAIN DETAIL · LEVEL 8':'LOCAL TERRAIN · LEVEL '+next;
+ wfEl('wfMapOrganisms').style.display='none';
+ wfEl('wfMapGrid').style.display='grid';
+ wfMapRender();
+};
+wfMapRender=function(){
+ wfTerrainSeed();
+ const root=wfEl('wfMapGrid');if(!root)return;
+ const layer=wfEl('wfMapLayer')?.value||'biome';
+ const labels={biome:'BIOME MAP · TERRAIN TYPES',habitability:'HABITABILITY · LOW → HIGH',topography:'ELEVATION · LOW → HIGH',temperature:'SURFACE TEMPERATURE · COLD → HOT',water:'WATER / MOISTURE · DRY → WET',life:'BIOMASS · LOW → HIGH',geology:'GEOLOGICAL ACTIVITY · LOW → HIGH'};
+ wfEl('wfMapScale').textContent=wfMapZoom===0?labels[layer]:'TERRAIN SURVEY · '+(wfMapZoom===8?'MAXIMUM DETAIL':'ZOOM LEVEL '+wfMapZoom)+' · SELECT ANY TILE';
+ const legends={biome:['Ocean','Vegetation','Dry land','Ice / highlands'],habitability:['Low','Moderate','High','Very high'],topography:['Lowlands','Rolling','Highlands','Peaks'],temperature:['Cold','Cool','Warm','Hot'],water:['Dry','Moist','Wet','Saturated'],life:['Sparse','Developing','Abundant','Dense'],geology:['Quiet','Active','Strong','Extreme']};
+ wfEl('wfMapLegend').innerHTML=legends[layer].map(x=>'<span>'+x+'</span>').join('');
+ if(wfMapZoom===0){
+  root.style.gridTemplateColumns='repeat(12,minmax(0,1fr))';
+  root.innerHTML=wf.regions.map(r=>{const m=wfRegionMetrics(r);return '<button data-region="'+r.id+'" class="'+(r.id===wf.selectedRegion?'wfRegionSelected':'')+'" title="Region '+(r.id+1)+' · '+r.terrain+' · habitability '+Math.round(m.habit)+'% · '+Math.round(m.temp)+' °C" aria-label="Select region '+(r.id+1)+'" style="background:'+wfLayerColor(r,layer)+'"></button>'}).join('');
+  root.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{wf.selectedRegion=+b.dataset.region;wfMapDetailPath=[];wfMapDetailSelected=0;wfRegionLoad();});
+  const r=wf.regions[wf.selectedRegion];wfMapDetailInfo(r,0);return;
+ }
+ root.style.gridTemplateColumns='repeat(8,minmax(0,1fr))';
+ const cells=Array.from({length:64},(_,i)=>wfDetailTerrain(wfMapDetailPath.concat(i)));
+ root.innerHTML=cells.map((r,i)=>{const m=wfRegionMetrics(r);return '<button data-terraincell="'+i+'" class="'+(i===wfMapDetailSelected?'wfRegionSelected':'')+'" title="Terrain cell '+(i+1)+' · '+r.terrain+' · elevation '+r.elevation+' · moisture '+r.moisture+'%" aria-label="Select terrain cell '+(i+1)+'" style="background:'+wfLayerColor(r,layer)+'"></button>'}).join('');
+ root.querySelectorAll('[data-terraincell]').forEach(b=>b.onclick=()=>{wfMapDetailSelected=+b.dataset.terraincell;const r=wfDetailTerrain(wfMapDetailPath.concat(wfMapDetailSelected));wfMapDetailInfo(r,wfMapZoom);wfMapRenderSelectionOnly();});
+ const selected=wfDetailTerrain(wfMapDetailPath.concat(wfMapDetailSelected));wfMapDetailInfo(selected,wfMapZoom);
+};
+function wfMapRenderSelectionOnly(){const root=wfEl('wfMapGrid');if(!root)return;root.querySelectorAll('[data-terraincell]').forEach(b=>b.classList.toggle('wfRegionSelected',+b.dataset.terraincell===wfMapDetailSelected));}
+wfEl('wfMapZoomIn').onclick=()=>wfMapZoomSet(wfMapZoom+1);
+wfEl('wfMapZoomOut').onclick=()=>wfMapZoomSet(wfMapZoom-1);
+wfEl('wfTrackSpecies').onclick=()=>{const sp=world.species.find(x=>x.id===wfEl('wfEcoSpecies').value);if(!sp){wfLog('Choose a lineage first. You can still explore terrain without any species.');return}wfTrackedSpeciesId=sp.id;wfSelectedAgent=0;wfOpenTab('map');wfMapZoomSet(1);wfLog('Tracking '+sp.name+'. The Atlas remains terrain-first; zoom in to inspect the selected region and use the Creature AI Center for individual records.')};
+/* Make zoom controls responsive and provide many safe close-up increments. */
+wf3DZoom=2.7;
+wf3DApplyCamera=function(){
+ if(!wf3DCamera)return;
+ const close=wf3DZoom<1.8;
+ if(wf3DHabitat)wf3DHabitat.visible=close;
+ if(wf3DAtmosphere)wf3DAtmosphere.visible=!close;
+ if(close){
+  const d=clamp((wf3DZoom-1.0008)*12,.0018,1.35);
+  wf3DCamera.position.set(0,0,1+d);wf3DCamera.lookAt(0,0,1);wf3DCamera.up.set(0,1,0);
+ }else{wf3DCamera.position.set(0,0,wf3DZoom);wf3DCamera.lookAt(0,0,0);wf3DCamera.up.set(0,1,0)}
+ wf3DCamera.near=.0001;wf3DCamera.far=100;wf3DCamera.updateProjectionMatrix();
+ const status=wfEl('wf3DStatus');if(status)status.textContent=(close?'LOCAL TERRAIN VIEW':'PLANET VIEW')+' · '+wf3DAnimals.length+' REPRESENTATIVE ORGANISMS';
+};
+wf3DSetZoom=function(v){
+ const old=wf3DZoom;wf3DZoom=clamp(Number(v)||old,1.0009,8);
+ wf3DApplyCamera();wf3DUpdateZoomLabel();
+ const status=wfEl('wf3DStatus');if(status)status.textContent=(wf3DZoom<1.8?'SURFACE DETAIL':'PLANET GLOBE')+' · ZOOM '+wf3DZoom.toFixed(3)+'×';
+};
+wf3DZoomIn.onclick=undefined;
+wfEl('wf3DZoomIn').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(wf3DZoom<1.8?wf3DZoom*.86:wf3DZoom*.78)};
+wfEl('wf3DZoomOut').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(wf3DZoom<1.8?1.8:Math.min(8,wf3DZoom/.78))};
+wfEl('wf3DZoomReset').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(2.7)};
+/* Click a point on the globe to centre it, identify its region, and inspect its terrain. */
+let wf3DClickStart=null;
+wf3DCanvas.addEventListener('pointerdown',e=>{wf3DClickStart={x:e.clientX,y:e.clientY}});
+wf3DCanvas.addEventListener('pointermove',e=>{if(wf3DClickStart&&Math.hypot(e.clientX-wf3DClickStart.x,e.clientY-wf3DClickStart.y)>6)wf3DClickStart=null});
+wf3DCanvas.addEventListener('pointerup',e=>{
+ if(!wf3DClickStart||Math.hypot(e.clientX-wf3DClickStart.x,e.clientY-wf3DClickStart.y)>6){wf3DClickStart=null;return}
+ wf3DClickStart=null;if(!wf3DRenderer||!wf3DMesh)return;
+ const rect=wf3DCanvas.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();
+ ray.setFromCamera(mouse,wf3DCamera);wf3DMesh.updateMatrixWorld(true);
+ const hit=ray.intersectObject(wf3DMesh,false)[0];if(!hit)return;
+ const local=wf3DMesh.worldToLocal(hit.point.clone()).normalize();
+ const lat=Math.asin(clamp(local.y,-1,1)),lon=(Math.atan2(local.x,local.z)+Math.PI*2)%(Math.PI*2);
+ const row=clamp(Math.floor((lat/Math.PI+.5)*8),0,7),col=clamp(Math.floor(lon/(Math.PI*2)*12),0,11);
+ wf.selectedRegion=row*12+col;wfMapDetailPath=[];wfMapDetailSelected=clamp(Math.floor((lat/Math.PI+.5)*8)%8,0,7)*8+clamp(Math.floor(lon/(Math.PI*2)*96)%8,0,7);
+ const q=new THREE.Quaternion().setFromUnitVectors(local,new THREE.Vector3(0,0,1)),eu=new THREE.Euler().setFromQuaternion(q,'YXZ');
+ wf3DYaw=eu.y;wf3DPitch=eu.x;
+ wfMapZoom=1;wfMapRender();wf3DSetZoom(Math.min(wf3DZoom,1.75));
+ const r=wfDetailTerrain([wfMapDetailSelected]);wfMapDetailInfo(r,1);
+ const status=wfEl('wf3DStatus');if(status)status.textContent='SELECTED REGION '+(wf.selectedRegion+1)+' · '+r.terrain.toUpperCase()+' · CLICK + ZOOM TO EXPLORE';
+});
+
 wfLog('WorldForge V5.3 online. Original simulator preserved and expanded with coupled planetary systems.');
 
 resize();create('JEXUDE','rocky');$('welcome').classList.remove('hidden');requestAnimationFrame(loop);
