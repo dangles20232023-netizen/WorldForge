@@ -186,7 +186,7 @@ main{display:grid;grid-template-columns:255px minmax(300px,1fr) 270px;min-height
 <div class="wfPage" id="wfPage-anatomy">
 <b>ANATOMY LAB · EDUCATIONAL CUTAWAY</b>
 <p class="wfMuted">Pause-friendly, non-graphic schematic view of a selected lineage. Internal structures are conceptual estimates inferred from its body-plan label, not a validated anatomical reconstruction.</p>
-<div class="wfCard"><label for="wfAnatomySpecies">SELECT LINEAGE</label><select id="wfAnatomySpecies"></select><div class="wfRow"><button id="wfAnatomyIsolate" class="primary">ISOLATE ORGANISM</button><button id="wfAnatomyReset">RESET VIEW</button></div><div id="wfAnatomyState" class="wfMuted" aria-live="polite">No organism isolated.</div></div>
+<div class="wfCard"><label for="wfAnatomySpecies">SELECT LINEAGE</label><select id="wfAnatomySpecies"></select><div class="wfRow"><button id="wfAnatomyIsolate" class="primary">ISOLATE & PAUSE</button><button id="wfAnatomyResume">RESUME SIMULATION</button><button id="wfAnatomyReset">RESET VIEW</button></div><div id="wfAnatomyState" class="wfMuted" aria-live="polite">No organism isolated.</div></div>
 <div class="wfCard"><div class="wfAnatomyFigure" id="wfAnatomyFigure" role="img" aria-label="Simplified educational organism anatomy diagram"><svg viewBox="0 0 420 220" width="100%" xmlns="http://www.w3.org/2000/svg"><ellipse cx="210" cy="110" rx="150" ry="55" fill="#668d82" stroke="#c3d8cb" stroke-width="3"/><path d="M90 110 Q210 35 330 110 Q210 185 90 110" fill="#a8c9b4" opacity=".45"/><ellipse cx="210" cy="110" rx="90" ry="24" fill="#d8b46a" opacity=".9"/><path d="M125 110 Q210 70 295 110" fill="none" stroke="#e7d8a6" stroke-width="8"/><circle cx="155" cy="110" r="8" fill="#8c6fb0"/><circle cx="265" cy="110" r="8" fill="#8c6fb0"/></svg></div>
 <label for="wfAnatomyDepth">CUTAWAY DEPTH</label><input id="wfAnatomyDepth" type="range" min="0" max="100" value="35"><div class="wfMuted" id="wfAnatomyDepthLabel">Surface and shallow structures</div>
 <div class="wfLayerGrid" id="wfAnatomyLayers">
@@ -779,16 +779,21 @@ function wfAnatomyRender(){
  const sp=(world.species||[]).find(x=>String(x.id)===sel.value),body=(sp?.body||'').toLowerCase();
  const water=/swim|fin|aquatic|fish|gill/.test(body),colony=/colony|reef|branch|filter/.test(body),worm=/worm|crawler|segment|burrow/.test(body);
  const color=water?'#4e9bb4':colony?'#9a9b62':worm?'#b38b63':'#668d82';
- const svg='<svg viewBox="0 0 420 220" width="100%" role="img" aria-label="Simplified non-graphic cross-section schematic"><path d="'+(colony?'M65 150 Q80 60 130 110 Q150 15 205 100 Q260 20 290 110 Q345 55 355 150 Z':worm?'M55 110 Q85 45 130 75 Q170 40 210 75 Q250 40 290 75 Q335 45 365 110 Q335 175 290 145 Q250 180 210 145 Q170 180 130 145 Q85 175 55 110 Z':'M65 110 Q85 35 210 45 Q335 35 355 110 Q335 185 210 175 Q85 185 65 110 Z')+'" fill="'+color+'" stroke="#d5e5d9" stroke-width="4"/><path d="M100 110 Q210 65 320 110" fill="none" stroke="#d9c18a" stroke-width="10" data-layer="support"/><path d="M125 110 Q210 82 295 110" fill="none" stroke="#d77862" stroke-width="13" data-layer="muscle"/><path d="M145 108 Q210 125 275 108" fill="none" stroke="#8d79bd" stroke-width="5" data-layer="nervous"/><ellipse cx="210" cy="112" rx="42" ry="17" fill="#d6a75e" data-layer="digestion"/><circle cx="160" cy="100" r="7" fill="#65b9d2" data-layer="circulation"/><circle cx="260" cy="100" r="7" fill="#65b9d2" data-layer="circulation"/><path d="M180 90 Q210 45 240 90" fill="none" stroke="#7fc9d1" stroke-width="5" data-layer="respiration"/><circle cx="210" cy="133" r="7" fill="#d18eb5" data-layer="reproduction"/></svg>';
+ const svg='<svg viewBox="0 0 420 220" width="100%" role="img" aria-label="Simplified non-graphic cross-section schematic"><path d="'+(colony?'M65 150 Q80 60 130 110 Q150 15 205 100 Q260 20 290 110 Q345 55 355 150 Z':worm?'M55 110 Q85 45 130 75 Q170 40 210 75 Q250 40 290 75 Q335 45 365 110 Q335 175 290 145 Q250 180 210 145 Q170 180 130 145 Q85 175 55 110 Z':'M65 110 Q85 35 210 45 Q335 35 355 110 Q335 185 210 175 Q85 185 65 110 Z')+'" fill="'+color+'" stroke="#d5e5d9" stroke-width="4" data-layer="covering"/><path d="M100 110 Q210 65 320 110" fill="none" stroke="#d9c18a" stroke-width="10" data-layer="support"/><path d="M125 110 Q210 82 295 110" fill="none" stroke="#d77862" stroke-width="13" data-layer="muscle"/><path d="M145 108 Q210 125 275 108" fill="none" stroke="#8d79bd" stroke-width="5" data-layer="nervous"/><ellipse cx="210" cy="112" rx="42" ry="17" fill="#d6a75e" data-layer="digestion"/><circle cx="160" cy="100" r="7" fill="#65b9d2" data-layer="circulation"/><circle cx="260" cy="100" r="7" fill="#65b9d2" data-layer="circulation"/><path d="M180 90 Q210 45 240 90" fill="none" stroke="#7fc9d1" stroke-width="5" data-layer="respiration"/><circle cx="210" cy="133" r="7" fill="#d18eb5" data-layer="reproduction"/></svg>';
  wfEl('wfAnatomyFigure').innerHTML=svg;
  wfEl('wfAnatomyState').textContent=sp?'Isolated view: '+sp.name+' · '+(water?'aquatic-inspired':colony?'colonial / branching':worm?'elongated / segmented':'general body-plan')+' schematic. The simulation is not paused by this view.':'Choose a lineage to inspect.';
  wfAnatomyApplyLayers();
 }
 function wfAnatomyApplyLayers(){
  const depth=Number(wfEl('wfAnatomyDepth')?.value||0);
- const labels=['Surface and shallow structures','Outer layers and support','Internal systems visible','Deep cross-section view'];
- wfEl('wfAnatomyDepthLabel').textContent=depth<25?labels[0]:depth<50?labels[1]:depth<80?labels[2]:labels[3];
- document.querySelectorAll('#wfAnatomyFigure [data-layer]').forEach(el=>{const key=el.dataset.layer,check=document.querySelector('[data-anatomylayer="'+key+'"]');el.style.display=check&&!check.checked?'none':'';el.style.opacity=String(.45+depth/180)});
+ const labels=['Outer surface only','Outer covering and support','Muscles and signalling structures','Internal organs and deeper systems'];
+ wfEl('wfAnatomyDepthLabel').textContent=depth<20?labels[0]:depth<45?labels[1]:depth<70?labels[2]:labels[3];
+ const reveal={covering:0,support:12,muscle:35,nervous:40,circulation:55,respiration:65,digestion:70,reproduction:82};
+ document.querySelectorAll('#wfAnatomyFigure [data-layer]').forEach(el=>{
+  const key=el.dataset.layer,check=document.querySelector('[data-anatomylayer="'+key+'"]');
+  const visible=depth>=reveal[key]&&(check?check.checked:true);
+  el.style.display=visible?'':'none';
+ });
 }
 wfEl('wfAiSpecies').onchange=wfAiRender;wfEl('wfAiIndividual').onchange=wfAiRender;
 wfEl('wfAiTrack').onclick=()=>{const sp=(world.species||[]).find(x=>String(x.id)===wfEl('wfAiSpecies').value);if(!sp)return;wfTrackedSpeciesId=sp.id;wfSelectedAgent=Number(wfEl('wfAiIndividual').value)||0;wfOpenTab('map');wfMapZoomSet(2);};
@@ -797,8 +802,14 @@ wfEl('wfAnatomySpecies').onchange=wfAnatomyRender;
 wfEl('wfAnatomyDepth').oninput=wfAnatomyApplyLayers;
 wfEl('wfAnatomyLayers').querySelectorAll('input').forEach(x=>x.onchange=wfAnatomyApplyLayers);
 wfEl('wfAnatomySystem').onchange=()=>wfEl('wfAnatomyDescription').textContent=wfAnatomyInfo[wfEl('wfAnatomySystem').value];
-wfEl('wfAnatomyIsolate').onclick=()=>{wfAnatomyRender();wfEl('wfAnatomyState').textContent='Isolated educational view: '+(wfEl('wfAnatomySpecies').selectedOptions[0]?.textContent||'organism')+'. This is a schematic cutaway, not a literal dissection.'};
-wfEl('wfAnatomyReset').onclick=()=>{wfEl('wfAnatomyDepth').value=35;wfEl('wfAnatomyLayers').querySelectorAll('input').forEach(x=>x.checked=true);wfAnatomyRender();wfEl('wfAnatomySystem').value='covering';wfEl('wfAnatomyDescription').textContent=wfAnatomyInfo.covering};
+let wfAnatomyPausedByLab=false;
+wfEl('wfAnatomyIsolate').onclick=()=>{
+ wfAnatomyRender();
+ if(running){running=false;$('play').textContent='▶ RUN';wfAnatomyPausedByLab=true}
+ wfEl('wfAnatomyState').textContent='Isolated educational view: '+(wfEl('wfAnatomySpecies').selectedOptions[0]?.textContent||'organism')+'. Simulation paused so you can inspect the schematic.';
+};
+wfEl('wfAnatomyResume').onclick=()=>{if(wfAnatomyPausedByLab){running=true;$('play').textContent='Ⅱ PAUSE';last=performance.now();wfAnatomyPausedByLab=false}wfEl('wfAnatomyState').textContent='Simulation resumed. Anatomy view remains open.'};
+wfEl('wfAnatomyReset').onclick=()=>{wfEl('wfAnatomyDepth').value=0;wfEl('wfAnatomyLayers').querySelectorAll('input').forEach(x=>x.checked=true);wfAnatomyRender();wfEl('wfAnatomySystem').value='covering';wfEl('wfAnatomyDescription').textContent=wfAnatomyInfo.covering};
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();wfEl('wfDock').style.display='block';wfEl('wfNavSearch').focus()}if(e.key==='Escape'&&wfEl('wfDock').style.display!=='none'){wfEl('wfDock').style.display='none'}});
 
 wfEl('wfAnimalSpecies').onchange=wfAnimalRender;
