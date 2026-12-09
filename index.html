@@ -1462,13 +1462,13 @@ function wf3DBuild(){
  const layer=wfEl('wfMapLayer').value,regions=wf.regions||[];
  // A high-resolution, evenly sampled sphere avoids the pinched pole fan and
  // harsh flat-shaded wedges produced by the old hand-built latitude/longitude grid.
- const geo=new THREE.SphereGeometry(1,192,128),pos=geo.attributes.position,colors=[];
+ const geo=new THREE.SphereGeometry(1,320,200),pos=geo.attributes.position,colors=[];
  for(let k=0;k<pos.count;k++){
   const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k),lat=Math.asin(clamp(y,-1,1)),lon=(Math.atan2(x,z)+Math.PI*2)%(Math.PI*2);
   const row=clamp(Math.floor((lat/Math.PI+.5)*8),0,7),col=clamp(Math.floor(lon/(Math.PI*2)*12),0,11),reg=regions[row*12+col]||{};
   const n1=Math.sin(lon*5+Math.cos(lat*7))*Math.cos(lat*3),n2=Math.sin(lon*13+lat*11)*.35;
   const elevation=Number(reg.elevation||0)/100,ocean=String(reg.terrain||'').toLowerCase()==='ocean';
-  const rough=ocean?0:(n1*.012+n2*.006+elevation*.018),radius=1+rough;
+  const rough=ocean?0:(n1*.024+n2*.010+elevation*.026),radius=1+rough;
   const inv=Math.sqrt(x*x+y*y+z*z)||1;pos.setXYZ(k,x/inv*radius,y/inv*radius,z/inv*radius);
   const c=wf3DColor(layer,reg,lat,lon,rough*4);if(ocean&&layer==='biome')c.setHex(0x17658b);colors.push(c.r,c.g,c.b);
  }
@@ -1765,6 +1765,59 @@ wf3DCanvas.addEventListener('dblclick',e=>{
  const q=new THREE.Quaternion().setFromUnitVectors(local,new THREE.Vector3(0,0,1));
  const eu=new THREE.Euler().setFromQuaternion(q,'YXZ');wf3DYaw=eu.y;wf3DPitch=eu.x;
  wf3DSetZoom(1.42);
+});
+wf3DSetZoom(wf3DZoom);
+
+
+/* V5.5: descend with the camera onto the actual displaced planetary sphere.
+   No detached terrain card/patch is used as the close-up world. */
+wf3DApplyCamera=function(){
+ if(!wf3DCamera)return;
+ const close=wf3DZoom<1.8;
+ if(wf3DHabitat)wf3DHabitat.visible=false;
+ if(wf3DAtmosphere)wf3DAtmosphere.visible=!close;
+ if(close){
+  const t=clamp((wf3DZoom-1.001)/.799,0,1);
+  const altitude=.004+Math.pow(t,1.55)*.82;
+  const normal=new THREE.Vector3(0,0,1);
+  const tangent=new THREE.Vector3(1,0,0);
+  const lookAngle=.10+.20*t;
+  const target=normal.clone().multiplyScalar(Math.cos(lookAngle)).add(tangent.clone().multiplyScalar(Math.sin(lookAngle))).multiplyScalar(1.002);
+  wf3DCamera.position.copy(normal.multiplyScalar(1+altitude));
+  wf3DCamera.lookAt(target);
+ }else{
+  wf3DCamera.position.set(0,0,wf3DZoom);
+  wf3DCamera.lookAt(0,0,0);
+ }
+ wf3DCamera.up.set(0,1,0);
+ wf3DCamera.near=.0005;wf3DCamera.far=100;wf3DCamera.updateProjectionMatrix();
+ const status=wfEl('wf3DStatus');
+ if(status)status.textContent=close?'PLANET SURFACE · LOW-ALTITUDE 3D VIEW':'PLANET GLOBE · ORBITAL VIEW';
+};
+wf3DSetZoom=function(v){
+ wf3DZoom=clamp(Number(v)||wf3DZoom,1.001,8);
+ wf3DApplyCamera();wf3DUpdateZoomLabel();
+};
+wf3DUpdateZoomLabel=function(){
+ const e=wfEl('wf3DZoomLabel');
+ if(e)e.textContent=wf3DZoom<1.8?'SURFACE ALTITUDE · '+Math.round((1.8-wf3DZoom)/.799*100)+'%':wf3DZoom.toFixed(2)+'× ORBIT';
+};
+/* Ensure all controls change camera distance continuously and can reach the surface. */
+wfEl('wf3DZoomIn').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(wf3DZoom<1.8?wf3DZoom*.88:Math.max(1.79,wf3DZoom*.78))};
+wfEl('wf3DZoomOut').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(wf3DZoom<1.8?Math.min(1.8,wf3DZoom/ .88):Math.min(8,wf3DZoom/.78))};
+wfEl('wf3DZoomReset').onclick=e=>{e.preventDefault();e.stopPropagation();wf3DSetZoom(2.7)};
+/* Keep the selected globe location centred when entering the close view. */
+wf3DCanvas.addEventListener('dblclick',e=>{
+ e.preventDefault();
+ if(!wf3DRenderer||!wf3DMesh)return;
+ const rect=wf3DCanvas.getBoundingClientRect();
+ const mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+ const ray=new THREE.Raycaster();ray.setFromCamera(mouse,wf3DCamera);wf3DMesh.updateMatrixWorld(true);
+ const hit=ray.intersectObject(wf3DMesh,false)[0];if(!hit)return;
+ const local=wf3DMesh.worldToLocal(hit.point.clone()).normalize();
+ const q=new THREE.Quaternion().setFromUnitVectors(local,new THREE.Vector3(0,0,1));
+ const eu=new THREE.Euler().setFromQuaternion(q,'YXZ');wf3DYaw=eu.y;wf3DPitch=eu.x;
+ wf3DSetZoom(1.35);
 });
 wf3DSetZoom(wf3DZoom);
 
